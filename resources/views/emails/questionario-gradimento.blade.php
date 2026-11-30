@@ -5,7 +5,7 @@
 
 <p>Ti chiediamo qualche minuto per il <strong>questionario di gradimento</strong>: la tua opinione su organizzazione, logistica e docenti ci aiuta a migliorare i prossimi corsi.</p>
 
-<p><strong>Il questionario è completamente anonimo.</strong> Le risposte vengono salvate senza nessun collegamento al tuo nome: chi organizza il corso vede solo i risultati complessivi, e soltanto quando hanno risposto almeno 5 persone. Si compila una volta sola.</p>
+<p><strong>Il questionario è anonimo:</strong> le risposte vengono salvate senza nessun collegamento al tuo nome. Si compila una volta sola.</p>
 
 <p><strong>Puoi compilarlo fino al {{ $chiudeIl->format('d/m/Y') }}.</strong></p>
 

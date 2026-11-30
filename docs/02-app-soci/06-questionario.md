@@ -40,7 +40,7 @@ L'invio è **uno solo** e non si può modificare. Dopo l'invio la pagina inizial
 
 ## Anonimato
 
-Le risposte vengono salvate senza nome, senza data e ora e senza nessun collegamento all'iscrizione: si registra soltanto che l'iscritto ha già compilato, per non fargli compilare il questionario due volte. Chi organizza il corso vede solo i risultati complessivi, e soltanto quando hanno risposto almeno 5 discenti.
+Le risposte vengono salvate senza nome, senza data e ora e senza nessun collegamento all'iscrizione: si registra soltanto che l'iscritto ha già compilato, per non fargli compilare il questionario due volte. I risultati si vedono soltanto quando hanno risposto almeno 5 discenti.
 
 ## La propria valutazione (docenti e direttore)
 

@@ -7,6 +7,8 @@ Le voci fino alla 1.85.16 sono ricostruite dagli oggetti dei commit. Le modifich
 ## In sviluppo
 
 - feat: questionario di gradimento, dopo il primo invio il riquadro dei destinatari parte chiuso (con il numero di email inviate nel titolo), così i risultati sono subito in vista.
+- feat: questionario di gradimento, riquadro «Schede singole» sotto i risultati: i questionari inviati uno alla volta, anonimi e in ordine casuale, per leggere punteggi e commenti della stessa persona insieme (da 5 compilazioni in su).
+- docs: email d'invito e guida dell'app riportatno che il questionario è anonimo.
 
 ## 1.87.1 — 2026-11-27
 

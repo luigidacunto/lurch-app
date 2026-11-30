@@ -90,6 +90,49 @@ class StatisticheQuestionario
         return $out;
     }
 
+    /**
+     * Una singola compilazione anonima ($indice da 0), con le stesse sezioni dei risultati: tiene insieme punteggi e
+     * commenti della stessa persona. Ordine per UUID casuale, che non rivela l'ordine di compilazione; sotto SOGLIA
+     * null, come gli aggregati. Le domande senza risposta (es. nascoste da show_if) non compaiono.
+     *
+     * @return ?array<int, array{titolo: string, parti: array<int, array{sottotitolo: ?string, domande: array<int, array{label: string, tipo: string, valore: mixed, altro: ?string}>}>}>
+     */
+    public static function scheda(QuestionarioGradimento $questionario, int $indice): ?array
+    {
+        $r = static::visibili($questionario) && $indice >= 0
+            ? $questionario->risposte()->orderBy('id')->skip($indice)->first()?->risposte
+            : null;
+        if ($r === null) {
+            return null;
+        }
+
+        $valutati = $questionario->valutati ?? [];
+        $out = [];
+        foreach (Domande::blocchi($questionario->versione, $questionario->sezioni ?? []) as $blocco) {
+            foreach ($blocco['per_valutato'] ? array_keys($valutati) : [null] as $i) {
+                $nome = $i === null ? null : $valutati[$i]['nome'];
+                $out[] = [
+                    'titolo' => $i === null ? $blocco['titolo'] : InvioQuestionario::titoloValutato($valutati[$i]),
+                    'parti'  => array_map(fn (array $parte) => [
+                        'sottotitolo' => $parte['sottotitolo'],
+                        'domande'     => array_values(array_filter(array_map(function (array $d) use ($r, $i, $nome) {
+                            $v = $i === null ? ($r[$d['key']] ?? null) : ($r[$d['key']][$i] ?? null);
+
+                            return $v === null || $v === '' ? null : [
+                                'label'  => str_replace('{docente}', (string) $nome, $d['label']),
+                                'tipo'   => $d['tipo'],
+                                'valore' => $v,
+                                'altro'  => $d['tipo'] === 'single_choice_other' ? ($r[$d['key'] . '_altro'] ?? null) : null,
+                            ];
+                        }, $parte['domande']))),
+                    ], $blocco['parti']),
+                ];
+            }
+        }
+
+        return $out;
+    }
+
     private static function statistica(array $d, array $valori, array $risposte): array
     {
         $n = count($valori);

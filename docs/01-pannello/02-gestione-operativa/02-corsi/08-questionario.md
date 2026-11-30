@@ -2,7 +2,7 @@
 
 > **A chi serve:** amministratori regionali e locali e direttori dei corsi.
 
-Al termine di un corso i discenti possono valutare in forma **anonima** l'organizzazione, la logistica, il direttore e i docenti. Il questionario si prepara e si invia dalla pagina **Questionario** del corso; i discenti lo compilano nell'[app dei soci](../../../02-app-soci/06-questionario.md), dopo l'accesso, e i risultati tornano qui in forma aggregata.
+Al termine di un corso i discenti possono valutare in forma **anonima** l'organizzazione, la logistica, il direttore e i docenti. Il questionario si prepara e si invia dalla pagina **Questionario** del corso; i discenti lo compilano nell'[app dei soci](../../../02-app-soci/06-questionario.md), dopo l'accesso, e i risultati tornano qui, in forma aggregata e scheda per scheda.
 
 La scheda **Questionario** nella barra del corso ([Gestione del corso](03-gestione-corso.md)) la vedono soltanto:
 
@@ -56,7 +56,7 @@ L'email spiega che il questionario è anonimo, indica la data di chiusura e port
 
 **Anteprima email**, accanto al pulsante d'invio, mostra l'email esattamente come arriva, senza inviare nulla: mittente, destinatario, oggetto e testo. L'esempio usa il primo dei selezionati (se nessuno è selezionato, il primo iscritto con email); la data di chiusura è quella che risulterebbe inviando in quel momento. Se il corso ha un esame, sotto l'email una nota dice quale frase sui risultati dell'esame compare nell'esempio e a quanti dei selezionati arriverà una frase. L'anteprima resta disponibile anche dopo l'invio.
 
-<!-- screenshot: route=/admin/corsi/{id}/questionario · v1.87.0-dev · 2026-11-27 -->
+<!-- screenshot: route=/admin/corsi/{id}/questionario · v1.87.1-dev · 2026-11-30 -->
 ![Anteprima dell'email del questionario](../../../immagini/questionario/anteprima.png)
 
 ## Dopo l'invio
@@ -95,6 +95,11 @@ Sotto la panoramica le sezioni sono chiuse, con la media accanto al titolo: si a
 
 <!-- screenshot: route=/admin/corsi/{id}/questionario · v1.86.4-dev · 2026-11-27 · risposte di prova -->
 ![Una sezione aperta](../../../immagini/questionario/risultati-sezione.png)
+
+Sotto i risultati, il riquadro **Schede singole**, chiuso all'apertura della pagina, mostra i questionari inviati uno alla volta: tutte le risposte della stessa persona insieme, così un punteggio si legge accanto al commento che lo spiega. Le schede sono anonime, in ordine casuale e senza date; **Precedente** e **Successiva** passano da una all'altra senza ricaricare la pagina. Anche le schede compaiono solo da 5 compilazioni in su.
+
+<!-- screenshot: route=/admin/corsi/{id}/questionario · v1.87.1-dev · 2026-11-30 · risposte di prova -->
+![Una scheda singola (alcune sezioni)](../../../immagini/questionario/schede-singole.png)
 
 I pulsanti **PDF –** seguiti dal nome scaricano la sola sezione di quella persona, da consegnare al docente o al direttore. Il menu **Azioni** in alto a destra ha l'**Excel delle risposte** (una riga per risposta anonima, una colonna per domanda; per la sezione docenti una colonna per ogni persona e domanda) e il **PDF di riepilogo del corso** con tutte le sezioni. Sotto le 5 compilazioni le due voci sono spente.
 

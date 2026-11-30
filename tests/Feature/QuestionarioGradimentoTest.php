@@ -361,6 +361,59 @@ class QuestionarioGradimentoTest extends TestCase
         $this->assertSame(1, $q->risposte()->count());
     }
 
+    public function test_schede_singole_tengono_insieme_punteggio_e_commento_sopra_la_soglia(): void
+    {
+        $q = $this->questionario();
+        $chi = ['a', 'b', 'c', 'd', 'e'];
+        $this->invia($q, $chi);
+        $q->refresh();
+        foreach ($chi as $n => $k) {
+            $r = ['org_ore' => (string) ($n + 1), 'bil_critici' => 'critica-' . ($n + 1)] + $this->risposteComplete($q);
+            if ($n === 4) {
+                $this->assertNull(StatisticheQuestionario::scheda($q, 0), 'sotto la soglia nessuna scheda');
+            }
+            $this->assertTrue(CompilazioneQuestionario::salva($q, $this->s[$k]->id, $r));
+        }
+
+        // Ogni scheda ha il punteggio e il commento della stessa compilazione.
+        $coppie = [];
+        for ($i = 0; $i < 5; $i++) {
+            $domande = collect(StatisticheQuestionario::scheda($q, $i))->flatMap(fn ($b) => collect($b['parti'])->flatMap(fn ($p) => $p['domande']));
+            $voto = $domande->firstWhere('label', collect(\App\Questionari\Domande::sezioni(1))->flatMap(fn ($s) => $s['domande'])->firstWhere('key', 'org_ore')['label'])['valore'];
+            $coppie[] = $voto . '=' . $domande->firstWhere('valore', 'critica-' . $voto)['valore'];
+        }
+        sort($coppie);
+        $this->assertSame(['1=critica-1', '2=critica-2', '3=critica-3', '4=critica-4', '5=critica-5'], $coppie);
+        $this->assertNull(StatisticheQuestionario::scheda($q, 5));
+
+        // Nel pannello: una scheda alla volta, navigazione limitata ai due estremi.
+        $this->actingAs($this->utente('superadmin'));
+        \Livewire\Livewire::test(CorsoResource\Pages\QuestionarioCorso::class, ['record' => $this->corso])
+            ->assertSee('Scheda 1 di 5')
+            ->call('cambiaScheda', -1)->assertSet('scheda', 0)
+            ->call('cambiaScheda', 1)->assertSee('Scheda 2 di 5')
+            ->set('scheda', 99)->assertSee('Scheda 5 di 5')
+            ->call('cambiaScheda', 1)->assertSet('scheda', 4);
+    }
+
+    public function test_stato_di_compilazione_per_persona_solo_al_superadmin(): void
+    {
+        $q = $this->questionario();
+        $this->invia($q, ['a', 'b', 'c']);
+        $q->refresh();
+        $this->comeSocio('a')->post(route('app.questionario.invia', $q), ['r' => $this->risposteComplete($q)])->assertRedirect(route('app.home'));
+        $this->comeSocio('b')->post(route('app.questionario.bozza', $q), ['r' => ['org_ore' => '3']])->assertOk();
+
+        $url = CorsoResource::getUrl('questionario', ['record' => $this->corso]);
+        $this->flushSession();
+        $this->actingAs($this->utente('superadmin'))->get($url)->assertOk()
+            ->assertSee('Stato di compilazione visibile solo ai superadmin')->assertSee('Completato')->assertSee('Parziale');
+
+        $this->flushSession();
+        $this->actingAs($this->utente('admin', ['comitato_regionale_id' => $this->cr]))->get($url)->assertOk()
+            ->assertDontSee('Stato di compilazione visibile solo ai superadmin')->assertDontSee('Completato')->assertDontSee('Parziale');
+    }
+
     public function test_chi_gestisce_il_questionario(): void
     {
         $evento = $this->corso->evento;

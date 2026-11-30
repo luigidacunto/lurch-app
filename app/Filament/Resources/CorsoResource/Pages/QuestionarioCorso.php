@@ -40,6 +40,15 @@ class QuestionarioCorso extends Page
     /** @var array<int> iscrizioni spuntate per il prossimo invio */
     public array $selezionati = [];
 
+    /** Scheda singola mostrata (da 0), riquadro «Schede singole»; il valore arriva dal browser e si limita sempre. */
+    public int $scheda = 0;
+
+    public function cambiaScheda(int $passo): void
+    {
+        $n = $this->questionario() ? StatisticheQuestionario::compilazioni($this->questionario()) : 0;
+        $this->scheda = max(0, min($n - 1, $this->scheda + $passo));
+    }
+
     public function getTitle(): string
     {
         $protocollo = $this->record->numero_protocollo;
@@ -94,6 +103,30 @@ class QuestionarioCorso extends Page
     public function invitati(): array
     {
         return $this->questionario()?->inviti()->pluck('inviato_il', 'iscrizione_id')->all() ?? [];
+    }
+
+    /**
+     * Stato di compilazione per iscrizione (completato / parziale / aperto / mai aperto), solo per il superadmin:
+     * controllo di funzionamento. Le risposte inviate restano scollegate dagli inviti, quindi lo stato non porta
+     * mai al contenuto. Per tutti gli altri ruoli array vuoto, senza query.
+     *
+     * @return array<int, string>
+     */
+    public function statiCompilazione(): array
+    {
+        if (! auth()->user()?->isSuperadmin() || ! $this->questionario()) {
+            return [];
+        }
+
+        // Solo «bozza is not null»: la bozza cifrata non viene letta né decifrata.
+        return $this->questionario()->inviti()->toBase()
+            ->selectRaw('iscrizione_id, compilato, aperto, bozza is not null as con_bozza')->get()
+            ->mapWithKeys(fn ($i) => [$i->iscrizione_id => match (true) {
+                (bool) $i->compilato => 'completato',
+                (bool) $i->con_bozza => 'parziale',
+                (bool) $i->aperto    => 'aperto',
+                default              => 'mai_aperto',
+            }])->all();
     }
 
     /** Iscritti che possono ancora ricevere l'email: con email e mai invitati. */

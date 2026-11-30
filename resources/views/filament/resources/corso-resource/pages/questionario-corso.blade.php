@@ -9,6 +9,13 @@
         $compilazioni = $inviato ? \App\Questionari\StatisticheQuestionario::compilazioni($questionario) : 0;
         $visibili     = $inviato && $compilazioni >= \App\Questionari\StatisticheQuestionario::SOGLIA;
         $avvisoEsame  = $this->avvisoEsame();
+        $stati        = $this->statiCompilazione(); // vuoto per chi non è superadmin
+        $etichetteStato = [
+            'completato' => ['Completato', '#dcfce7', '#15803d'],
+            'parziale'   => ['Parziale', '#fef3c7', '#b45309'],
+            'aperto'     => ['Aperto', '#f3f4f6', '#4b5563'],
+            'mai_aperto' => ['Mai aperto', '#f9fafb', '#9ca3af'],
+        ];
         $etichetta    = 'font-size:11px; color:#9ca3af; text-transform:uppercase; letter-spacing:.05em; margin-bottom:2px;';
     @endphp
 
@@ -81,6 +88,10 @@
             </div>
         @endif
 
+        @if($stati)
+            <p style="font-size:12px; color:#6b7280; margin-bottom:8px;">Stato di compilazione visibile solo ai superadmin, come controllo: le risposte inviate restano anonime e non collegate a queste persone.</p>
+        @endif
+
         <div style="overflow-x:auto;">
             <table style="width:100%; border-collapse:collapse; font-size:13px;">
                 <thead>
@@ -114,6 +125,10 @@
                             </td>
                             <td style="padding:6px 8px; color:#6b7280;">
                                 @if($giaInviato) Inviata il {{ \Illuminate\Support\Carbon::parse($giaInviato)->format('d/m/Y') }}
+                                    @if(isset($stati[$i->id]))
+                                        @php [$testoStato, $sfondo, $inchiostro] = $etichetteStato[$stati[$i->id]]; @endphp
+                                        <span style="margin-left:8px; padding:1px 8px; border-radius:9999px; font-size:11px; font-weight:600; background:{{ $sfondo }}; color:{{ $inchiostro }};">{{ $testoStato }}</span>
+                                    @endif
                                 @elseif($senzaEmail) Senza email: non si può inviare
                                 @else —
                                 @endif
@@ -154,5 +169,19 @@
                 @include('questionari.statistiche', ['sezioni' => \App\Questionari\StatisticheQuestionario::per($questionario), 'modo' => 'pannello'])
             @endif
         </x-filament::section>
+
+        {{-- Schede singole: stessa soglia dei risultati; una compilazione anonima alla volta, caricata su richiesta. --}}
+        @if($visibili)
+            @php $indiceScheda = max(0, min($this->scheda, $compilazioni - 1)); @endphp
+            <x-filament::section collapsible collapsed>
+                <x-slot name="heading">Schede singole <span style="font-weight:400; color:#6b7280;">· {{ $compilazioni }}</span></x-slot>
+                <x-slot name="description">Ogni questionario inviato, uno alla volta, con punteggi e commenti della stessa persona. Anonime, in ordine casuale e senza date.</x-slot>
+                @include('filament.resources.corso-resource.partials.scheda-questionario', [
+                    'scheda' => \App\Questionari\StatisticheQuestionario::scheda($questionario, $indiceScheda) ?? [],
+                    'indice' => $indiceScheda,
+                    'totale' => $compilazioni,
+                ])
+            </x-filament::section>
+        @endif
     @endif
 </x-filament-panels::page>
