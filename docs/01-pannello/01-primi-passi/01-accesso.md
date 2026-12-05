@@ -33,7 +33,7 @@ Link e codice **valgono 15 minuti** e si possono usare una sola volta. Se scadon
 
 Dopo la verifica arrivi alla **Dashboard**. Nel menu a sinistra vedi solo le sezioni per cui hai un permesso: se ti aspetti una voce che non c'è, è una questione di permessi (vedi [Ruoli e permessi](03-ruoli-e-permessi.md)), parlane con il tuo amministratore. Com'è fatto il pannello è spiegato in [Menu e dashboard](02-menu-e-dashboard.md).
 
-<!-- screenshot: route=/admin · v1.85.38-dev · 2026-11-17 -->
+<!-- screenshot: route=/admin · v1.88.0 · 2026-12-05 -->
 ![Dashboard dopo l'accesso](../../immagini/accesso/dashboard.png)
 
 ## Problemi frequenti

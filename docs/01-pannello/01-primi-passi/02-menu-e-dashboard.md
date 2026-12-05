@@ -4,7 +4,7 @@
 
 Ogni pagina del pannello ha la stessa struttura: una barra in alto, il menu a sinistra, il contenuto al centro e una riga di informazioni in fondo.
 
-<!-- screenshot: route=/admin · v1.85.38-dev · 2026-11-17 -->
+<!-- screenshot: route=/admin · v1.88.0 · 2026-12-05 -->
 ![Il pannello dopo l'accesso](../../immagini/accesso/dashboard.png)
 
 ## La barra in alto
@@ -17,11 +17,12 @@ Ogni pagina del pannello ha la stessa struttura: una barra in alto, il menu a si
 
 Le voci sono divise in gruppi; ogni gruppo si chiude e si riapre con la freccia accanto al nome. **Vedi solo le voci che il tuo ruolo permette**: l'immagine mostra il menu di un amministratore regionale, un operatore ne vede di solito molte meno (vedi [Ruoli e permessi](03-ruoli-e-permessi.md)).
 
-<!-- screenshot: route=/admin · v1.85.38-dev · 2026-11-17 · menu dell'admin regionale -->
+<!-- screenshot: route=/admin · v1.88.0 · 2026-12-05 · menu dell'admin regionale -->
 ![Menu completo di un amministratore regionale](../../immagini/menu/menu-completo.png)
 
 | Gruppo | Voce | A cosa serve |
 |---|---|---|
+| — | [Notizie](07-notizie.md) | Solo amministratori: comunicazioni interne sul funzionamento del pannello |
 | Gestione operativa | [Eventi](../02-gestione-operativa/01-eventi/README.md) | Eventi e campi: staff, partecipanti, badge, check-in, presenze, pasti e pernottamenti |
 | | [Corsi](../02-gestione-operativa/02-corsi/README.md) | Corsi dentro gli eventi: iscritti, moduli di preregistrazione, comunicazioni, quote |
 | | [Esami](../02-gestione-operativa/03-esami.md) | Esami di fine corso, per i corsi che li prevedono |
@@ -53,7 +54,18 @@ Un clic sul cerchio con le iniziali, in alto a destra, apre il menu personale:
 
 ## La Dashboard
 
-È la prima pagina dopo l'accesso. Per ora mostra solo il riquadro di benvenuto con il tuo nome e il pulsante **Disconnetti**: per lavorare si parte dalle voci del menu.
+È la prima pagina dopo l'accesso. Mostra il riquadro di benvenuto con il tuo nome e il pulsante **Disconnetti**; accanto, il tuo **ruolo** e il territorio su cui lavori: comitato regionale e comitato locale per l'amministratore locale, il solo comitato regionale per l'amministratore regionale, tutte le regioni per il superadmin. Poi, per gli amministratori, il riquadro **Ultime notizie**: le ultime 5 notizie interne destinate a te, con il link a tutte le altre, e in fondo, sotto **In evidenza**, le notizie fissate, come la guida rapida del tuo ruolo (vedi [Notizie](07-notizie.md)).
+
+Sotto ci sono i numeri del tuo territorio: tutta l'Italia per il superadmin, la regione per l'amministratore regionale, il comitato per l'amministratore locale. Contano solo i soci attivi; i dimessi restano fuori.
+
+<!-- screenshot: route=/admin · v1.88.0 · 2026-12-05 · numeri dell'admin regionale -->
+![I numeri del territorio nella Dashboard](../../immagini/dashboard/statistiche.png)
+
+- **Soci**: soci attivi, volontari, in estensione, dipendenti, comitati locali e soci senza email o senza ID GAIA. Una persona può essere sia volontario sia dipendente, quindi le voci possono sommare più del totale. Chi non ha l'email non riceve le comunicazioni e non usa l'app; senza ID GAIA non si può importare il curriculum con lo userscript.
+- **Qualifiche**: qualifiche registrate, soci con almeno una qualifica, qualifiche scadute e in scadenza nei prossimi 3 mesi.
+- **Comitati più numerosi**: i 5 comitati con più volontari. Chi lavora su un comitato vede i suoi sottocomitati, se ne ha.
+
+I riquadri compaiono a chi vede le voci Soci e Qualifiche del menu, operatori compresi; un clic su un numero apre la pagina relativa. Per lavorare si parte dalle voci del menu.
 
 ## Le tabelle
 

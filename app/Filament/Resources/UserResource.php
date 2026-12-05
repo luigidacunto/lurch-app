@@ -138,11 +138,9 @@ class UserResource extends Resource
         $authUser = auth()->user();
 
         // Ruoli selezionabili in base a chi sta creando
-        $ruoliDisponibili = $authUser?->isSuperadmin()
-            ? ['admin' => 'Admin Regionale', 'admin_locale' => 'Admin Locale', 'operatore' => 'Operatore']
-            : ($authUser?->isAdminLocale()
-                ? ['operatore' => 'Operatore']
-                : ['admin' => 'Admin Regionale', 'admin_locale' => 'Admin Locale', 'operatore' => 'Operatore']);
+        $ruoliDisponibili = \Illuminate\Support\Arr::only(User::RUOLI, $authUser?->isAdminLocale()
+            ? ['operatore']
+            : ['admin', 'admin_locale', 'operatore']);
 
         // Regioni selezionabili
         $regioniOptions = $authUser?->isSuperadmin()
@@ -293,20 +291,8 @@ class UserResource extends Resource
 
                 Tables\Columns\TextColumn::make('ruolo')
                     ->badge()
-                    ->formatStateUsing(fn (string $state) => match ($state) {
-                        'superadmin'  => 'Superadmin',
-                        'admin'       => 'Admin Regionale',
-                        'admin_locale' => 'Admin Locale',
-                        'operatore'   => 'Operatore',
-                        default       => $state,
-                    })
-                    ->color(fn (string $state) => match ($state) {
-                        'superadmin'   => 'danger',
-                        'admin'        => 'warning',
-                        'admin_locale' => 'info',
-                        'operatore'    => 'success',
-                        default        => 'gray',
-                    })
+                    ->formatStateUsing(fn (string $state) => User::RUOLI[$state] ?? $state)
+                    ->color(fn (string $state) => User::COLORI_RUOLI[$state] ?? 'gray')
                     ->sortable(),
 
                 Tables\Columns\TextColumn::make('comitatoRegionale.codice')
@@ -364,12 +350,7 @@ class UserResource extends Resource
             ])
             ->filters([
                 Tables\Filters\SelectFilter::make('ruolo')
-                    ->options([
-                        'superadmin'   => 'Superadmin',
-                        'admin'        => 'Admin Regionale',
-                        'admin_locale' => 'Admin Locale',
-                        'operatore'    => 'Operatore',
-                    ])
+                    ->options(User::RUOLI)
                     ->visible(fn () => auth()->user()?->isSuperadmin()),
 
                 Tables\Filters\SelectFilter::make('comitato_regionale_id')

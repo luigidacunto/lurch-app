@@ -131,6 +131,11 @@ class AdminPanelProvider extends PanelProvider
                            restringersi, lasciando il contenuto sotto tagliato fuori dal bordo
                            senza scroll proprio. */
                         .fi-main, .fi-main-ctn, .fi-page-main, .fi-page-header-main-ctn { min-width: 0; }
+                        /* Dashboard: «Benvenuto» e «Ruolo e ambito» sulla stessa riga, alte uguali
+                           (la più alta detta l'altezza), contenuto centrato in verticale. */
+                        .fi-account-widget > .fi-section, .lurch-profilo-utente > .fi-section { height: 100%; display: flex; flex-direction: column; }
+                        .fi-account-widget > .fi-section > .fi-section-content-ctn,
+                        .lurch-profilo-utente > .fi-section > .fi-section-content-ctn { flex: 1; display: flex; flex-direction: column; justify-content: center; }
                         /* Sezioni comprimibili (accordion): intestazione evidenziata e etichetta «Nascondi»/«Mostra»
                            prima della freccia, così non sembrano riquadri qualsiasi su cui si clicca per sbaglio. */
                         .fi-section.fi-collapsible > .fi-section-header {

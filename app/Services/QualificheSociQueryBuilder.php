@@ -23,21 +23,35 @@ class QualificheSociQueryBuilder
      */
     public static function limitaAlTerritorio(Builder $query, User $user, bool $includiEstensioni): void
     {
-        if ($user->isAdminLocale() || ($user->isOperatore() && $user->comitato_locale_id)) {
-            $query->where(fn ($q) => $q
-                ->where('comitato_locale_id', $user->comitato_locale_id)
-                ->orWhere('comitato_locale_dipendente_id', $user->comitato_locale_id)
-                ->when($includiEstensioni, fn ($q) => $q
-                    ->orWhere('comitato_locale_estensione_id', $user->comitato_locale_id))
-            );
-        } elseif ($user->isAdmin() || $user->isOperatore()) {
-            $query->where(fn ($q) => $q
-                ->where('comitato_regionale_id', $user->comitato_regionale_id)
-                ->orWhere('comitato_regionale_dipendente_id', $user->comitato_regionale_id)
-                ->when($includiEstensioni, fn ($q) => $q
-                    ->orWhere('comitato_regionale_estensione_id', $user->comitato_regionale_id))
-            );
+        if (! $ambito = self::ambito($user)) {
+            return;
         }
+
+        [$colonna, $id] = $ambito;
+        $query->where(fn ($q) => $q
+            ->where("{$colonna}_id", $id)
+            ->orWhere("{$colonna}_dipendente_id", $id)
+            ->when($includiEstensioni, fn ($q) => $q->orWhere("{$colonna}_estensione_id", $id))
+        );
+    }
+
+    /**
+     * Territorio dell'utente come [prefisso delle colonne di soci, id]:
+     * ['comitato_locale', id] o ['comitato_regionale', id]; null = nessun limite (superadmin).
+     *
+     * @return array{0: string, 1: int|null}|null
+     */
+    public static function ambito(User $user): ?array
+    {
+        if ($user->isAdminLocale() || ($user->isOperatore() && $user->comitato_locale_id)) {
+            return ['comitato_locale', $user->comitato_locale_id];
+        }
+
+        if ($user->isAdmin() || $user->isOperatore()) {
+            return ['comitato_regionale', $user->comitato_regionale_id];
+        }
+
+        return null;
     }
 
     public function build(

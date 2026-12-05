@@ -12,6 +12,9 @@ Le sezioni del pannello, nello stesso ordine del menu. L'app usata dai volontari
 - [Menu e dashboard](01-primi-passi/02-menu-e-dashboard.md)
 - [Ruoli e permessi](01-primi-passi/03-ruoli-e-permessi.md)
 - [Password e profilo](01-primi-passi/04-password-e-profilo.md)
+- [Da dove cominciare: amministratore locale](01-primi-passi/05-da-dove-cominciare-admin-locale.md)
+- [Da dove cominciare: amministratore regionale](01-primi-passi/06-da-dove-cominciare-admin-regionale.md)
+- [Notizie](01-primi-passi/07-notizie.md)
 
 ## Gestione operativa
 

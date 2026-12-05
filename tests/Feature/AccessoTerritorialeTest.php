@@ -65,8 +65,15 @@ class AccessoTerritorialeTest extends TestCase
 
             $socio = Socio::create(['nome' => 'Socio', 'cognome' => $r, 'codice_fiscale' => "SCXXXX80A01H50{$r}X", 'comitato_regionale_id' => $cr]);
 
+            $notizia = \App\Models\Notizia::create([
+                'titolo' => "Notizia {$r}", 'corpo' => '<p>x</p>', 'comitato_regionale_id' => $cr,
+                'ruoli_destinatari' => ['admin', 'admin_locale'], 'pubblicata_at' => now(),
+            ]);
+            $notizia->regioni()->attach($cr);
+
             $this->dati[$r] = [
                 'cr' => $cr, 'evento' => $evento, 'corso' => $corso, 'graduatoria' => $graduatoria, 'direttore' => $direttore, 'socio' => $socio,
+                'notizia' => $notizia,
                 'esame' => Esame::creaPerCorso($corso, "Esame {$r}", 60),
             ];
         }
@@ -130,6 +137,8 @@ class AccessoTerritorialeTest extends TestCase
             $pagine["esame.{$p}"] = EsameResource::getUrl($p, ['record' => $x]);
         }
         $pagine['qualifiche.gestisci'] = \App\Filament\Resources\QualificheSociResource::getUrl('gestisci', ['record' => $d['socio']]);
+        $pagine['notizia.view'] = \App\Filament\Resources\NotiziaResource::getUrl('view', ['record' => $d['notizia']]);
+        $pagine['notizia.edit'] = \App\Filament\Resources\NotiziaResource::getUrl('edit', ['record' => $d['notizia']]);
 
         $export = [
             'eventi.pernotti-export'             => route('eventi.pernotti-export', $e),

@@ -53,6 +53,32 @@ class User extends Authenticatable implements FilamentUser
 
     // --- Helper ruoli ---
 
+    /** Etichette dei ruoli, punto unico per tabelle, filtri e dashboard. */
+    public const RUOLI = [
+        'superadmin'   => 'Superadmin',
+        'admin'        => 'Admin Regionale',
+        'admin_locale' => 'Admin Locale',
+        'operatore'    => 'Operatore',
+    ];
+
+    /** Colori dei badge dei ruoli (pagina Utenti, dashboard). */
+    public const COLORI_RUOLI = [
+        'superadmin'   => 'danger',
+        'admin'        => 'warning',
+        'admin_locale' => 'info',
+        'operatore'    => 'success',
+    ];
+
+    public function coloreRuolo(): string
+    {
+        return self::COLORI_RUOLI[$this->ruolo] ?? 'gray';
+    }
+
+    public function etichettaRuolo(): string
+    {
+        return self::RUOLI[$this->ruolo] ?? (string) $this->ruolo;
+    }
+
     public function isSuperadmin(): bool
     {
         return $this->ruolo === 'superadmin';

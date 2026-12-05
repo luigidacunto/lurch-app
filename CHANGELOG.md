@@ -4,6 +4,16 @@ Una voce per ogni versione rilasciata, dalla più recente.
 
 Le voci fino alla 1.85.16 sono ricostruite dagli oggetti dei commit. Le modifiche non ancora rilasciate stanno in «In sviluppo» e ricevono il numero di versione al rilascio.
 
+## 1.88.0 — 2026-12-05
+
+- feat: pannello — notizie interne: il superadmin scrive a tutte le regioni o ad alcune, l'amministratore regionale alla propria regione, scegliendo se destinarle agli amministratori regionali, a quelli locali o a entrambi; bozza finché non si pubblica, archivio invece della cancellazione. Voce «Notizie» sotto la Dashboard, pagina di ogni notizia con il suo numero. Gli operatori non le ricevono
+- feat: dashboard — riquadro «Ultime notizie» con le ultime 5 notizie destinate all'utente
+- feat: notizie — notizie fissate dal superadmin (al massimo 2 per ruolo), in fondo alla dashboard sotto «In evidenza»; guide rapide fissate per amministratori regionali e locali con i collegamenti alla guida
+- feat: dashboard — riquadro con ruolo e ambito territoriale dell'utente accanto a «Benvenuto»
+- feat: dashboard — statistiche del proprio territorio: soci (volontari, in estensione, dipendenti, senza email, senza ID GAIA), comitati o sottocomitati più numerosi, qualifiche (scadute e in scadenza entro 3 mesi)
+- docs: guida — nuova pagina «Notizie» in Primi passi; «Menu e dashboard» aggiornata
+- docs: guida — nuove pagine «Da dove cominciare» in Primi passi, per l'amministratore locale e per l'amministratore regionale: GAIA come fonte ufficiale dei dati, ordine degli import di soci e qualifiche, scadenze, rimandi alle pagine di dettaglio; per il regionale anche dati della regione, comitati locali, testi regionali e account degli amministratori locali.
+
 ## 1.87.2 — 2026-12-04
 
 - feat: questionario di gradimento, dopo il primo invio il riquadro dei destinatari parte chiuso (con il numero di email inviate nel titolo), così i risultati sono subito in vista.

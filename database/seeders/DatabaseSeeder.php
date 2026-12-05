@@ -19,6 +19,7 @@ class DatabaseSeeder extends Seeder
             PrivacyTemplateSeeder::class,    // 8. template privacy GDPR globali
             EmailTemplateSeeder::class,      // 9. template email form preregistrazione
             EsameModelliSeeder::class,       // 10. modelli d'esame (TCRI v1) da database/data/esame_modelli/
+            NotizieGuidaSeeder::class,       // 11. notizie fissate di orientamento per amministratori regionali e locali
         ]);
     }
 }
