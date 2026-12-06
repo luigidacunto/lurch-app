@@ -83,12 +83,12 @@ class UserResource extends Resource
     {
         $user = auth()->user();
         if ($user?->isSuperadmin()) return true;
-        // Admin regionale autonomo sulla propria regione: gestisce admin regionali, admin_locale
-        // e operatori della regione (non sé stesso, per non disattivarsi o declassarsi da solo).
+        // Le utenze di amministratore (regionale e locale) le crea e modifica solo il superadmin:
+        // l'admin regionale gestisce gli operatori della propria regione e sugli amministratori
+        // ha solo la disattivazione (canDisattivare).
         if ($user?->isAdmin()) {
-            return in_array($record->ruolo, ['admin', 'admin_locale', 'operatore'])
-                && $record->comitato_regionale_id === $user->comitato_regionale_id
-                && $record->getKey() !== $user->getKey();
+            return $record->ruolo === 'operatore'
+                && $record->comitato_regionale_id === $user->comitato_regionale_id;
         }
         // Admin locale può modificare solo gli operatori del proprio comitato locale
         if ($user?->isAdminLocale()) {
@@ -107,6 +107,20 @@ class UserResource extends Resource
         return false;
     }
 
+    /**
+     * Admin regionale: toglie l'accesso a un amministratore attivo della propria regione, mai a sé
+     * stesso. La riattivazione passa dal superadmin, come la creazione.
+     */
+    public static function canDisattivare(Model $record): bool
+    {
+        $user = auth()->user();
+        return (bool) $user?->isAdmin()
+            && in_array($record->ruolo, ['admin', 'admin_locale'])
+            && $record->comitato_regionale_id === $user->comitato_regionale_id
+            && $record->getKey() !== $user->getKey()
+            && $record->attivo;
+    }
+
     /** Reset sessioni: stessa competenza della modifica, mai su sé stessi. */
     public static function canResetSessioni(Model $record): bool
     {
@@ -115,7 +129,8 @@ class UserResource extends Resource
 
     /**
      * Scope: superadmin vede tutto, admin vede admin regionali, admin_locale e operatori della
-     * propria regione, admin_locale vede solo gli operatori del proprio comitato locale.
+     * propria regione (gli amministratori in sola lettura), admin_locale vede solo gli operatori
+     * del proprio comitato locale.
      */
     public static function getEloquentQuery(): Builder
     {
@@ -137,10 +152,10 @@ class UserResource extends Resource
     {
         $authUser = auth()->user();
 
-        // Ruoli selezionabili in base a chi sta creando
-        $ruoliDisponibili = \Illuminate\Support\Arr::only(User::RUOLI, $authUser?->isAdminLocale()
-            ? ['operatore']
-            : ['admin', 'admin_locale', 'operatore']);
+        // Ruoli selezionabili: gli amministratori li assegna solo il superadmin
+        $ruoliDisponibili = \Illuminate\Support\Arr::only(User::RUOLI, $authUser?->isSuperadmin()
+            ? ['admin', 'admin_locale', 'operatore']
+            : ['operatore']);
 
         // Regioni selezionabili
         $regioniOptions = $authUser?->isSuperadmin()
@@ -389,6 +404,27 @@ class UserResource extends Resource
                     ->tooltip('Modifica')
                     ->visible(fn (Model $record) => static::canEdit($record)),
                 ActionGroup::make([
+                    \Filament\Actions\Action::make('disattiva')
+                        ->label('Disattiva')
+                        ->icon('heroicon-o-no-symbol')
+                        ->color('danger')
+                        ->visible(fn (User $record) => static::canDisattivare($record))
+                        ->requiresConfirmation()
+                        ->modalHeading('Disattiva l\'amministratore')
+                        ->modalDescription('L\'utente non potrà più entrare nel pannello e viene disconnesso da tutti i dispositivi. Per riattivarlo serve il superadmin.')
+                        ->modalSubmitActionLabel('Sì, disattiva')
+                        ->action(function (User $record) {
+                            $record->update(['attivo' => false]);
+                            $record->invalidaSessioni();
+                            \Illuminate\Support\Facades\Log::info('Disattivazione amministratore', [
+                                'utente_id' => $record->id,
+                                'eseguito_da' => auth()->id(),
+                            ]);
+                            \Filament\Notifications\Notification::make()
+                                ->title($record->name . ' disattivato')
+                                ->success()
+                                ->send();
+                        }),
                     \Filament\Actions\Action::make('resetSessioni')
                         ->label('Reset sessioni')
                         ->icon('heroicon-o-arrow-right-start-on-rectangle')

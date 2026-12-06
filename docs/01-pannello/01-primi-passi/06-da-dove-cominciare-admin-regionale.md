@@ -2,7 +2,7 @@
 
 > **A chi serve:** amministratori regionali appena arrivati nel pannello, in particolare quando una regione comincia a usare LURCH.
 
-Le cose da fare all'inizio e poi di tanto in tanto, in ordine. Ogni passo rimanda alla pagina che lo spiega nel dettaglio. Rispetto all'amministratore locale ([Da dove cominciare: amministratore locale](05-da-dove-cominciare-admin-locale.md)) il regionale prepara anche il terreno per tutta la regione: comitati, testi, account degli amministratori locali.
+Le cose da fare all'inizio e poi di tanto in tanto, in ordine. Ogni passo rimanda alla pagina che lo spiega nel dettaglio. Rispetto all'amministratore locale ([Da dove cominciare: amministratore locale](05-da-dove-cominciare-admin-locale.md)) il regionale prepara anche il terreno per tutta la regione: comitati, testi, operatori della regione.
 
 ## GAIA e LURCH
 
@@ -22,7 +22,7 @@ I dati della regione li imposta il **superadmin** in [Comitati regionali](../03-
 
 ## 2. Completa i comitati locali
 
-In **Archivi → Comitati locali** devono esserci tutti i comitati della regione, con le sottosedi. Il **nome** deve essere scritto come su GAIA: gli import riconoscono il comitato dal nome, e un comitato che manca o è scritto diversamente fa saltare le righe dei suoi soci. Inserisci anche rappresentante legale, sede ed email, che entrano nei testi della privacy degli eventi locali.
+In **Archivi → Comitati locali** devono esserci tutti i comitati della regione, con le sottosedi. Il **nome** deve essere scritto come su GAIA: gli import riconoscono il comitato dal nome, e un comitato che manca o è scritto diversamente fa saltare le righe dei suoi soci. Rappresentante legale, sede ed email servono solo ai comitati che organizzano eventi o corsi propri in L.U.R.C.H.: compaiono nel testo privacy di quei moduli e, se mancano, al loro posto si legge «informazione mancante». Non serve compilarli per tutti: basta farlo quando un comitato comincia a usare il pannello (l'amministratore locale non può modificare i dati del proprio comitato).
 
 Vedi [Comitati locali](../03-archivi/03-comitati-locali.md).
 
@@ -32,11 +32,13 @@ Per privacy, email e istruzioni di pagamento esiste un **testo nazionale di part
 
 Vedi [Template privacy](../04-impostazioni/02-template-privacy.md), [Template email](../04-impostazioni/04-template-email.md) e [Istruzioni di pagamento](../04-impostazioni/03-istruzioni-pagamento.md).
 
-## 4. Crea gli account degli amministratori
+## 4. Account: amministratori e operatori
 
-In **Impostazioni → Utenti** crei gli **amministratori locali** dei comitati che useranno LURCH (ognuno legato al suo comitato) ed eventuali altri **amministratori regionali**. Un amministratore locale non può creare altri amministratori: lo fa il regionale. Nessuno può modificare il proprio account: lo fa un altro amministratore della regione.
+Gli **amministratori**, regionali e locali, li attiva l'amministratore del portale su richiesta del presidente del Comitato o di un suo delegato: chi può chiederli, a chi scrivere e cosa indicare è in [Chiedere un nuovo amministratore](../04-impostazioni/01-utenti.md#chiedere-un-nuovo-amministratore). In **Impostazioni → Utenti** li vedi e, se qualcuno non deve più entrare, lo puoi **disattivare**.
 
-Vedi [Utenti](../04-impostazioni/01-utenti.md) e [Ruoli e permessi](03-ruoli-e-permessi.md). Agli amministratori locali indica la loro pagina di partenza: [Da dove cominciare: amministratore locale](05-da-dove-cominciare-admin-locale.md).
+Gli **operatori** della regione li crei tu, sempre in **Impostazioni → Utenti**, con i permessi che servono.
+
+Vedi [Utenti](../04-impostazioni/01-utenti.md) e [Ruoli e permessi](03-ruoli-e-permessi.md). Ai nuovi amministratori locali indica la loro pagina di partenza: [Da dove cominciare: amministratore locale](05-da-dove-cominciare-admin-locale.md).
 
 ## 5. Importa i soci della regione
 

@@ -7,12 +7,23 @@
 ## Chi gestisce chi
 
 - Il **superadmin** gestisce tutti gli utenti; è l'unico che vede la colonna e il filtro della regione e il filtro per ruolo.
-- L'**amministratore regionale** gestisce gli altri amministratori regionali, gli amministratori locali e gli operatori della sua regione, ma non il proprio account (per non disattivarsi o declassarsi da solo).
+- Il **superadmin** è l'unico che crea e modifica gli **amministratori**, regionali e locali: si chiedono come spiegato qui sotto.
+- L'**amministratore regionale** gestisce gli operatori della sua regione. Gli amministratori regionali e locali della regione li vede nell'elenco e può solo **disattivarli**, mai il proprio account.
 - L'**amministratore locale** gestisce solo gli operatori del suo comitato locale e non li può eliminare.
+
+## Chiedere un nuovo amministratore
+
+Gli account di amministratore regionale e locale li attiva l'amministratore del portale (superadmin), su richiesta del Comitato.
+
+- **Chi può chiederlo**: il presidente del Comitato o un suo delegato, per il proprio territorio: il comitato regionale per gli amministratori regionali, il comitato locale per i propri amministratori locali.
+- **Come**: con un'email all'amministratore del portale, all'indirizzo indicato nella guida rapida fissata in fondo alla Dashboard.
+- **Cosa scrivere**: nome, cognome ed email della persona, se l'account è per un comitato regionale o per un comitato locale, e quale.
+
+Gli operatori invece li crea direttamente l'amministratore regionale o locale, senza richiesta.
 
 ## L'elenco
 
-<!-- screenshot: route=/admin/utenti · v1.85.38-dev · 2026-11-18 · amministratore regionale, ridotto all'80% -->
+<!-- screenshot: route=/admin/utenti · v1.88.0-dev · 2026-12-05 · amministratore regionale, ridotto all'80% -->
 ![Elenco degli utenti](../../immagini/impostazioni/utenti.png)
 
 | Colonna | Cosa mostra |
@@ -26,7 +37,7 @@
 
 Dal selettore delle colonne si attivano anche **Socio collegato** e **Creato il**. La casella **Cerca** trova per nome, email o comitato; il filtro **Stato** mostra gli utenti attivi o non attivi.
 
-Le icone di riga sono la **matita** (modifica) e il menu dei **tre puntini rossi**, con **Reset sessioni** ed **Elimina**. Il superadmin ha in più la **chiave**, **Password temporanea**.
+Le icone di riga sono la **matita** (modifica) e il menu dei **tre puntini rossi**, con **Reset sessioni** ed **Elimina**. Il superadmin ha in più la **chiave**, **Password temporanea**. Sulle righe degli amministratori l'amministratore regionale non ha la matita: nei tre puntini trova solo **Disattiva**.
 
 <!-- screenshot: route=/admin/utenti · v1.85.38-dev · 2026-11-18 · menu dei tre puntini -->
 ![Menu dei tre puntini di un utente](../../immagini/impostazioni/utenti-menu.png)
@@ -37,6 +48,7 @@ Le icone di riga sono la **matita** (modifica) e il menu dei **tre puntini rossi
 ![Conferma di «Reset sessioni»](../../immagini/impostazioni/utenti-reset.png)
 
 - **Password temporanea** (solo superadmin) genera una password nuova, la mostra una volta sola nella notifica insieme al link di accesso con password, e disconnette l'utente. Va comunicata a mano; si azzera da sola al primo accesso via email ([Accesso al pannello](../01-primi-passi/01-accesso.md)).
+- **Disattiva** (amministratore regionale, sugli amministratori della regione) toglie subito l'accesso al pannello e disconnette l'utente da tutti i dispositivi. Per riattivarlo serve il superadmin.
 - **Elimina** toglie l'utente dopo una conferma. Per chi smette solo per un periodo è meglio spegnere **Attivo**.
 
 ## Creare e modificare un utente
@@ -52,7 +64,7 @@ Le icone di riga sono la **matita** (modifica) e il menu dei **tre puntini rossi
 
 **Ruolo e territorio**
 
-- **Ruolo**: l'amministratore regionale può creare amministratori regionali, amministratori locali e operatori; l'amministratore locale solo operatori.
+- **Ruolo**: il superadmin sceglie tra amministratore regionale, amministratore locale e operatore; gli amministratori regionali e locali creano solo operatori.
 - **Comitato Regionale**: per gli amministratori è già impostato sulla propria regione.
 - **Comitato Locale**: compare per gli amministratori locali (obbligatorio) e per gli operatori creati da un amministratore locale, che restano limitati a quel comitato.
 - **Attivo**.

@@ -8,12 +8,12 @@ Ogni utente del pannello ha un **ruolo** e un **territorio** (una regione, a vol
 
 | Ruolo | Territorio | Cosa vede e cosa fa |
 |---|---|---|
-| **Superadmin** | tutte le regioni | Tutto. Solo il superadmin gestisce Comitati Regionali, Patenti CRI, Opzioni Alimentari, crea e modifica i corsi del Catalogo e genera una password temporanea per un utente. |
-| **Admin regionale** | la sua regione | Tutto ciò che riguarda la sua regione: eventi, corsi, esami, graduatorie, qualifiche, soci (dati sanitari compresi), comitati locali, utenti (altri admin regionali, admin locali e operatori della regione), testi di privacy, email e istruzioni di pagamento della regione. Il Catalogo corsi è in sola lettura. |
+| **Superadmin** | tutte le regioni | Tutto. Solo il superadmin gestisce Comitati Regionali, Patenti CRI, Opzioni Alimentari, crea e modifica i corsi del Catalogo, crea e modifica gli amministratori regionali e locali e genera una password temporanea per un utente. |
+| **Admin regionale** | la sua regione | Tutto ciò che riguarda la sua regione: eventi, corsi, esami, graduatorie, qualifiche, soci (dati sanitari compresi), comitati locali, operatori della regione (gli amministratori della regione li vede e può solo disattivarli), testi di privacy, email e istruzioni di pagamento della regione. Il Catalogo corsi è in sola lettura. |
 | **Admin locale** | il suo comitato locale | Eventi, corsi, esami, graduatorie, qualifiche e soci del suo comitato (senza i dati sanitari). Crea e modifica gli operatori del suo comitato, ma non li elimina. Il Catalogo corsi è in sola lettura. Non vede comitati e impostazioni dei testi. |
 | **Operatore** | la sua regione, o il suo comitato | Di partenza solo Dashboard e Guida: vede una sezione solo se ha il permesso relativo (vedi sotto). Per eventi, corsi, check-in e graduatorie serve anche essere **assegnato** a quell'evento o a quella graduatoria. |
 
-Gli amministratori non possono modificare, disattivare o eliminare il proprio account: lo fa un altro amministratore della regione o un superadmin.
+Gli account di amministratore regionale e locale li crea e modifica solo il superadmin, su richiesta del Comitato ([Chiedere un nuovo amministratore](../04-impostazioni/01-utenti.md#chiedere-un-nuovo-amministratore)). Un amministratore non può modificare, disattivare o eliminare il proprio account.
 
 ## Ruoli legati a un corso
 

@@ -8,7 +8,10 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
 
-/** Admin regionale autonomo sulla propria regione: vede e gestisce anche gli altri admin regionali. */
+/**
+ * Admin regionale: gestisce gli operatori della propria regione; vede gli amministratori della
+ * regione e può solo disattivarli (creazione e modifica degli amministratori: solo superadmin).
+ */
 class UtentiAdminRegionaleTest extends TestCase
 {
     use RefreshDatabase;
@@ -28,13 +31,14 @@ class UtentiAdminRegionaleTest extends TestCase
         ]);
     }
 
-    public function test_admin_regionale_gestisce_i_colleghi_della_propria_regione_e_non_altri(): void
+    public function test_admin_regionale_gestisce_gli_operatori_e_disattiva_soltanto_gli_amministratori(): void
     {
         $a = $this->regione('RA');
         $b = $this->regione('RB');
 
         $io        = $this->utente('admin', $a);
         $collega   = $this->utente('admin', $a);
+        $locale    = $this->utente('admin_locale', $a);
         $operatore = $this->utente('operatore', $a);
         $altro     = $this->utente('admin', $b);
         $super     = $this->utente('superadmin', null);
@@ -42,19 +46,35 @@ class UtentiAdminRegionaleTest extends TestCase
         $this->actingAs($io);
 
         $visibili = UserResource::getEloquentQuery()->pluck('id')->all();
-        $this->assertEqualsCanonicalizing([$io->id, $collega->id, $operatore->id], $visibili);
+        $this->assertEqualsCanonicalizing([$io->id, $collega->id, $locale->id, $operatore->id], $visibili);
 
-        foreach ([$collega, $operatore] as $u) {
-            $this->assertTrue(UserResource::canEdit($u));
-            $this->assertTrue(UserResource::canDelete($u));
-            $this->assertTrue(UserResource::canResetSessioni($u));
+        $this->assertTrue(UserResource::canEdit($operatore));
+        $this->assertTrue(UserResource::canDelete($operatore));
+        $this->assertTrue(UserResource::canResetSessioni($operatore));
+        $this->assertFalse(UserResource::canDisattivare($operatore));
+
+        foreach ([$collega, $locale] as $u) {
+            $this->assertFalse(UserResource::canEdit($u));
+            $this->assertFalse(UserResource::canDelete($u));
+            $this->assertTrue(UserResource::canDisattivare($u));
         }
 
         foreach ([$io, $altro, $super] as $u) {
             $this->assertFalse(UserResource::canEdit($u));
             $this->assertFalse(UserResource::canDelete($u));
             $this->assertFalse(UserResource::canResetSessioni($u));
+            $this->assertFalse(UserResource::canDisattivare($u));
         }
+
+        // Nuove utenze: solo operatori.
+        $this->get('/admin/utenti/create')->assertOk()->assertDontSee('Admin Regionale')->assertDontSee('Admin Locale');
+        $this->get("/admin/utenti/{$collega->id}/edit")->assertForbidden();
+
+        // Disattivazione dalla riga: l'accesso si chiude, la riattivazione resta al superadmin.
+        \Livewire\Livewire::test(\App\Filament\Resources\UserResource\Pages\ListUsers::class)
+            ->callTableAction('disattiva', $locale);
+        $this->assertFalse($locale->fresh()->attivo);
+        $this->assertFalse(UserResource::canDisattivare($locale->fresh()));
     }
 
     public function test_admin_locale_resta_limitato_agli_operatori_senza_eliminazione(): void

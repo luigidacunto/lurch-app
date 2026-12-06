@@ -4,6 +4,12 @@ Una voce per ogni versione rilasciata, dalla più recente.
 
 Le voci fino alla 1.85.16 sono ricostruite dagli oggetti dei commit. Le modifiche non ancora rilasciate stanno in «In sviluppo» e ricevono il numero di versione al rilascio.
 
+## In sviluppo
+
+- feat: utenti — gli account di amministratore regionale e locale li crea e modifica solo il superadmin; l'amministratore regionale continua a gestire gli operatori della regione e sugli amministratori della regione ha solo «Disattiva» (accesso tolto e sessioni chiuse; la riattivazione passa dal superadmin)
+- docs: guida — «Chiedere un nuovo amministratore» in «Utenti» (chi lo chiede, a chi, con quali dati); «Ruoli e permessi», «Da dove cominciare: amministratore regionale» e guide rapide fissate aggiornate; dati legali dei comitati locali richiesti solo per chi organizza eventi o corsi propri
+- feat: notizie — il seeder delle guide rapide, se una guida esiste già, chiede se sovrascriverne il testo (risposta predefinita no; cambia solo il testo, il resto resta com'è)
+
 ## 1.88.0 — 2026-12-05
 
 - feat: pannello — notizie interne: il superadmin scrive a tutte le regioni o ad alcune, l'amministratore regionale alla propria regione, scegliendo se destinarle agli amministratori regionali, a quelli locali o a entrambi; bozza finché non si pubblica, archivio invece della cancellazione. Voce «Notizie» sotto la Dashboard, pagina di ogni notizia con il suo numero. Gli operatori non le ricevono

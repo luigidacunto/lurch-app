@@ -207,7 +207,10 @@ class NotizieTest extends TestCase
     {
         $this->seed(\Database\Seeders\NotizieGuidaSeeder::class);
         Notizia::where('titolo', "Guida rapida per l'amministratore regionale")->update(['corpo' => '<p>Rivista dal pannello</p>']);
-        $this->seed(\Database\Seeders\NotizieGuidaSeeder::class);
+        $this->artisan('db:seed', ['--class' => \Database\Seeders\NotizieGuidaSeeder::class])
+            ->expectsConfirmation("La notizia «Guida rapida per l'amministratore regionale» esiste già: sovrascrivo il testo con quello del seeder?", 'no')
+            ->expectsConfirmation("La notizia «Guida rapida per l'amministratore locale» esiste già: sovrascrivo il testo con quello del seeder?", 'no')
+            ->assertSuccessful();
 
         $this->assertSame(2, Notizia::count());
         $this->assertSame('<p>Rivista dal pannello</p>', Notizia::where('titolo', "Guida rapida per l'amministratore regionale")->value('corpo'));
@@ -217,6 +220,24 @@ class NotizieTest extends TestCase
         $this->assertStringContainsString('href="/admin/guida/pannello?p=01-primi-passi/05-da-dove-cominciare-admin-locale"',
             Notizia::where('titolo', "Guida rapida per l'amministratore locale")->value('corpo'));
         $this->assertSame($this->superadmin->id, Notizia::value('autore_id'));
+    }
+
+    public function test_seeder_dei_post_guida_sovrascrive_il_testo_solo_su_conferma(): void
+    {
+        $regionale = "Guida rapida per l'amministratore regionale";
+        $locale    = "Guida rapida per l'amministratore locale";
+        $this->seed(\Database\Seeders\NotizieGuidaSeeder::class);
+        Notizia::query()->update(['corpo' => '<p>Rivista dal pannello</p>', 'fissata' => false]);
+
+        $this->artisan('db:seed', ['--class' => \Database\Seeders\NotizieGuidaSeeder::class])
+            ->expectsConfirmation("La notizia «{$regionale}» esiste già: sovrascrivo il testo con quello del seeder?", 'yes')
+            ->expectsConfirmation("La notizia «{$locale}» esiste già: sovrascrivo il testo con quello del seeder?", 'no')
+            ->assertSuccessful();
+
+        $this->assertSame(2, Notizia::count());
+        $this->assertStringContainsString('Nuovi amministratori', Notizia::where('titolo', $regionale)->value('corpo'));
+        $this->assertSame('<p>Rivista dal pannello</p>', Notizia::where('titolo', $locale)->value('corpo'));
+        $this->assertSame(0, Notizia::where('fissata', true)->count());
     }
 
     public function test_estratto_separa_paragrafi_e_voci_di_elenco(): void

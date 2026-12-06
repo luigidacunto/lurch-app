@@ -8,8 +8,9 @@ use Illuminate\Database\Seeder;
 
 /**
  * Due notizie fissate di orientamento, una per gli amministratori regionali e una per i locali,
- * con i collegamenti alle pagine della guida nel pannello. Solo creazione: una notizia con lo
- * stesso titolo già presente (anche modificata o archiviata dal pannello) non viene toccata.
+ * con i collegamenti alle pagine della guida nel pannello. Crea le notizie mancanti; per una
+ * notizia con lo stesso titolo già presente (anche modificata o archiviata dal pannello) chiede
+ * se sovrascriverne il testo, e cambia solo quello. Senza interazione non la tocca.
  */
 class NotizieGuidaSeeder extends Seeder
 {
@@ -18,7 +19,11 @@ class NotizieGuidaSeeder extends Seeder
         $autore = User::where('ruolo', 'superadmin')->where('attivo', true)->orderBy('id')->value('id');
 
         foreach ($this->notizie() as $titolo => [$ruolo, $corpo]) {
-            if (Notizia::where('titolo', $titolo)->exists()) {
+            if ($esistente = Notizia::where('titolo', $titolo)->first()) {
+                // Testo riscritto solo su conferma esplicita; senza interazione la risposta è «no».
+                if ($this->command?->confirm("La notizia «{$titolo}» esiste già: sovrascrivo il testo con quello del seeder?", false)) {
+                    $esistente->update(['corpo' => $corpo]);
+                }
                 continue;
             }
 
@@ -43,14 +48,24 @@ class NotizieGuidaSeeder extends Seeder
         $apertura = '<p>Benvenuto in L.U.R.C.H. Questa notizia resta fissata in fondo alla Dashboard: tornaci ogni volta che non ricordi un passaggio.</p>'
             . '<p><strong>GAIA resta il gestionale ufficiale</strong>: lì nascono i dati dei soci e i certificati. L.U.R.C.H. li riprende per aggiungere funzioni (corsi, eventi, graduatorie, scadenze delle qualifiche) senza sostituirlo.</p>';
 
-        $chiusura = '<p>La guida completa è nel menu, alla voce <strong>Guida → Pannello di gestione</strong>, e si scarica anche in PDF.</p>';
+        // Indirizzo per le richieste: il contatto dell'installazione (.env), altrimenti una formula generica.
+        $contatto     = config('app.contatto_email');
+        $destinatario = $contatto
+            ? 'all\'indirizzo <a href="mailto:' . e($contatto) . '">' . e($contatto) . '</a>'
+            : 'all\'amministratore del portale';
+        $amministratori = '<p><strong>Nuovi amministratori</strong>: gli account di amministratore regionale e locale li attiva l\'amministratore del portale. '
+            . 'Li chiede il presidente del Comitato o un suo delegato, per il proprio territorio, con un\'email ' . $destinatario
+            . ' con nome, cognome ed email della persona e se l\'account è per il comitato regionale o per un comitato locale, e quale. '
+            . 'Gli operatori invece li crea direttamente l\'amministratore regionale o locale (' . $g('04-impostazioni/01-utenti', 'Utenti') . ').</p>';
+
+        $chiusura = $amministratori . '<p>La guida completa è nel menu, alla voce <strong>Guida → Pannello di gestione</strong>, e si scarica anche in PDF.</p>';
 
         return [
             'Guida rapida per l\'amministratore regionale' => ['admin', $apertura
                 . '<p><strong>Per cominciare</strong></p><ul>'
                 . '<li>' . $g('01-primi-passi/06-da-dove-cominciare-admin-regionale', 'Da dove cominciare: amministratore regionale') . ': i passi in ordine, dai dati della regione all\'import dei soci.</li>'
                 . '<li>' . $g('01-primi-passi/01-accesso', 'Accesso al pannello') . ' e ' . $g('01-primi-passi/02-menu-e-dashboard', 'Menu e dashboard') . '.</li>'
-                . '<li>' . $g('01-primi-passi/03-ruoli-e-permessi', 'Ruoli e permessi') . ' e ' . $g('04-impostazioni/01-utenti', 'Utenti') . ': gli account degli amministratori della regione.</li>'
+                . '<li>' . $g('01-primi-passi/03-ruoli-e-permessi', 'Ruoli e permessi') . ' e ' . $g('04-impostazioni/01-utenti', 'Utenti') . ': gli operatori della regione; gli amministratori li vedi e li puoi disattivare.</li>'
                 . '</ul><p><strong>Il lavoro di tutti i giorni</strong></p><ul>'
                 . '<li>' . $g('03-archivi/01-soci/README', 'Soci') . ': import da GAIA e aggiornamento dell\'archivio.</li>'
                 . '<li>' . $g('02-gestione-operativa/05-qualifiche/README', 'Qualifiche') . ': import, ricerca e scadenze.</li>'
