@@ -4,8 +4,10 @@ Una voce per ogni versione rilasciata, dalla più recente.
 
 Le voci fino alla 1.85.16 sono ricostruite dagli oggetti dei commit. Le modifiche non ancora rilasciate stanno in «In sviluppo» e ricevono il numero di versione al rilascio.
 
-## In sviluppo
+## 1.88.1 — 2026-12-06
 
+- feat: dashboard — riquadro «Corsi ed eventi»: eventi in corso, nei prossimi 30 giorni e dell'anno; corsi in programma, loro iscritti (esclusi i ritirati), corsi dell'anno in corso e annullati; consuntivo dell'anno precedente sulle iscrizioni (eventi, corsi, iscritti, persone, docenti e logistica), mostrato solo se quell'anno ha dati; stessi eventi e corsi degli elenchi, visibile a chi vede Eventi o Corsi
+- docs: guida — «Menu e dashboard» con i riquadri «Corsi ed eventi» e «Consuntivo»
 - feat: utenti — gli account di amministratore regionale e locale li crea e modifica solo il superadmin; l'amministratore regionale continua a gestire gli operatori della regione e sugli amministratori della regione ha solo «Disattiva» (accesso tolto e sessioni chiuse; la riattivazione passa dal superadmin)
 - docs: guida — «Chiedere un nuovo amministratore» in «Utenti» (chi lo chiede, a chi, con quali dati); «Ruoli e permessi», «Da dove cominciare: amministratore regionale» e guide rapide fissate aggiornate; dati legali dei comitati locali richiesti solo per chi organizza eventi o corsi propri
 - feat: notizie — il seeder delle guide rapide, se una guida esiste già, chiede se sovrascriverne il testo (risposta predefinita no; cambia solo il testo, il resto resta com'è)

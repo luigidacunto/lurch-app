@@ -63,9 +63,11 @@ Sotto ci sono i numeri del tuo territorio: tutta l'Italia per il superadmin, la 
 
 - **Soci**: soci attivi, volontari, in estensione, dipendenti, comitati locali e soci senza email o senza ID GAIA. Una persona può essere sia volontario sia dipendente, quindi le voci possono sommare più del totale. Chi non ha l'email non riceve le comunicazioni e non usa l'app; senza ID GAIA non si può importare il curriculum con lo userscript.
 - **Qualifiche**: qualifiche registrate, soci con almeno una qualifica, qualifiche scadute e in scadenza nei prossimi 3 mesi.
+- **Corsi ed eventi**: eventi in corso oggi, eventi che iniziano nei prossimi 30 giorni, eventi dell'anno in corso; corsi in programma (non ancora iniziati), iscritti a quei corsi (esclusi i ritirati), corsi dell'anno in corso con il numero degli annullati. I corsi annullati non entrano negli altri numeri. Valgono gli stessi eventi e corsi degli elenchi: l'operatore conta solo quelli a cui è assegnato.
+- **Consuntivo dell'anno precedente**: eventi e corsi iniziati l'anno prima, con gli annullati; iscritti ai corsi (la stessa persona su più corsi conta più volte) e persone iscritte (ognuna una volta sola); docenti e logistica, come persone diverse nello staff degli eventi. Si basa sulle iscrizioni, non sul check-in, che non tutti usano. Compare solo se l'anno precedente ha almeno un evento o un corso.
 - **Comitati più numerosi**: i 5 comitati con più volontari. Chi lavora su un comitato vede i suoi sottocomitati, se ne ha.
 
-I riquadri compaiono a chi vede le voci Soci e Qualifiche del menu, operatori compresi; un clic su un numero apre la pagina relativa. Per lavorare si parte dalle voci del menu.
+I riquadri compaiono a chi vede le voci Soci, Qualifiche, Eventi o Corsi del menu, operatori compresi; un clic su un numero apre la pagina relativa. Per lavorare si parte dalle voci del menu.
 
 ## Le tabelle
 
