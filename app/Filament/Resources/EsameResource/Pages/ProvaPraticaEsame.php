@@ -48,8 +48,9 @@ class ProvaPraticaEsame extends Page
     public function apriDettaglioProvaPratica(int $discenteId): void
     {
         abort_unless($this->record->puoVedereProvaFinale(auth()->user()), 403);
-        // Solo discenti ammessi dell'esame: niente schede di estranei, ritirati o non ammessi.
-        abort_unless($this->record->discentiAmmessi()->where('iscrizioni.partecipante_id', $discenteId)->exists(), 404);
+        // Solo discenti ammessi o ritirati (sola lettura) dell'esame: niente schede di estranei o non ammessi.
+        abort_unless($this->record->discentiAmmessi()->where('iscrizioni.partecipante_id', $discenteId)->exists()
+            || $this->record->ritirati()->where('iscrizioni.partecipante_id', $discenteId)->exists(), 404);
 
         if (isset($this->dettagli[$discenteId])) {
             unset($this->dettagli[$discenteId]);

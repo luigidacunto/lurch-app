@@ -14,8 +14,8 @@ use Illuminate\Support\Facades\DB;
  * Dati del riepilogo itinere, uguali per pannello e PWA. Nessuna logica di calcolo qui: le medie e il
  * totale vengono da CalcoloTcri (sintesiArea, totaleItinere, totaleSemaforo). Due famiglie sempre separate:
  * 'voti'/'sintesi' = schede PERSONALI dei docenti (appunti, non entrano nel calcolo); 'finale' = scheda finale
- * d'area del direttore (l'unica che entra nel calcolo). Ritirati esclusi (Esame::discenti()); i non ammessi restano
- * in elenco ma senza finale. Tutto è calcolato a lettura, niente è salvato.
+ * d'area del direttore (l'unica che entra nel calcolo). I ritirati stanno a parte in 'ritirati' (sola lettura dei dati
+ * registrati fino al ritiro), mai in 'discenti'; i non ammessi restano in elenco ma senza finale. Tutto è calcolato a lettura, niente è salvato.
  */
 class RiepilogoItinere
 {
@@ -46,7 +46,8 @@ class RiepilogoItinere
         $lap = (string) $esame->lap;
         $maxItinere = Frazione::da((string) $snapshot['itinere']['scala']['max']);
 
-        $iscrizioni = $esame->discenti()->with('partecipante')->get()
+        // In coda i ritirati, solo lettura: escono in 'ritirati', mai in 'discenti' (che alimenta proiezione e calcolo).
+        $iscrizioni = $esame->discenti()->with('partecipante')->get()->concat($esame->ritirati()->with('partecipante')->get())
             ->filter(fn ($i) => $i->partecipante && ($soloDiscenti === null || in_array($i->partecipante_id, $soloDiscenti)))
             ->sortBy(fn ($i) => mb_strtolower($i->partecipante->cognome.' '.$i->partecipante->nome));
 
@@ -102,8 +103,13 @@ class RiepilogoItinere
 
             $totale = $calcolo->totaleItinere($snapshot, array_filter($finali, fn ($v) => $v !== null));
             $labDiscente = self::laboratoriDiscente($laboratori, $socio->id);
+            $ritirato = $iscrizione->stato === 'ritirato';
             $discenti[] = [
                 'socio'        => $socio,
+                'ritirato'     => $ritirato,
+                // Ritirato senza alcuna scheda (itinere, laboratorio inviato) né finale d'area: riga «nessun dato».
+                'vuoto'        => $ritirato && $docenti === [] && array_filter($finali, fn ($v) => $v !== null) === []
+                    && ! collect($labDiscente)->contains(fn ($l) => $l['media'] !== null),
                 'non_ammesso'  => (bool) $iscrizione->non_ammesso,
                 'motivo_non_ammesso' => $iscrizione->non_ammesso_motivo,
                 'docenti'      => $docenti,
@@ -120,7 +126,10 @@ class RiepilogoItinere
             ];
         }
 
-        return ['aree' => $aree, 'discenti' => $discenti, 'lap' => $lap];
+        $ritirati = array_values(array_filter($discenti, fn ($d) => $d['ritirato']));
+        $discenti = array_values(array_filter($discenti, fn ($d) => ! $d['ritirato']));
+
+        return ['aree' => $aree, 'discenti' => $discenti, 'ritirati' => $ritirati, 'lap' => $lap];
     }
 
     /** docente => (voce_codice => voto|null) per le sole voci di un'area, dalle schede itinere di un discente. */

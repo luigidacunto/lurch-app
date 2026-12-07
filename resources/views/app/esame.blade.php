@@ -44,11 +44,11 @@
     <span class="card-badge stato">{{ $esame->isChiuso() ? 'Chiuso' : 'In corso' }}</span>
 </div>
 
-@if($tutorati)
+@if($tutorati || $tutoratiRitirati)
 <p class="sezione">Tutoraggio</p>
 <a class="lab-card" href="{{ route('app.esame.tutorati', $esame) }}">
     <div class="lab-nome">I miei tutorati</div>
-    <div class="lab-stato">{{ $tutorati }} {{ $tutorati === 1 ? 'discente' : 'discenti' }} · andamento con le schede di tutti i docenti — sola lettura</div>
+    <div class="lab-stato">{{ $tutorati }} {{ $tutorati === 1 ? 'discente' : 'discenti' }}@if($tutoratiRitirati) · {{ $tutoratiRitirati }} {{ $tutoratiRitirati === 1 ? 'ritirato' : 'ritirati' }}@endif · andamento con le schede di tutti i docenti — sola lettura</div>
 </a>
 @endif
 

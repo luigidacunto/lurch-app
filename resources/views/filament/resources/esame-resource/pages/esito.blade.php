@@ -46,13 +46,28 @@
 
     {{-- Un discente per riga: i 4 contributi in centesimi (e i punti grezzi), finale, esito --}}
     <x-filament::section heading="Risultati" description="Per ogni prova: contributo in centesimi (quanto pesa sul 100, troncato a 2 decimali) e punti grezzi tra parentesi. Il finale è calcolato sui valori esatti ed è troncato (mai arrotondato) a 1 decimale.">
-        @forelse($d['righe'] as $r)
-            @php [$etichetta, $colore] = $badge($r); @endphp
+        {{-- In coda i ritirati: schede finali registrate fino al ritiro, sola lettura; mai in chiusura, CSV o PDF. --}}
+        @forelse([...$d['righe'], ...$d['ritirati']] as $r)
+            @php
+                $rit = $loop->index >= count($d['righe']);
+                [$etichetta, $colore] = $rit ? ['Ritirato dal corso', 'rgba(128,128,128,.25)'] : $badge($r);
+            @endphp
+            @if($loop->index === count($d['righe']))
+                @include('filament.resources.esame-resource.partials.ritirati-intestazione')
+                <div style="height:8px;"></div>
+            @endif
+            @if($rit && $r['vuoto'])
+                @include('filament.resources.esame-resource.partials.ritirato-senza-dati', ['nome' => $r['socio']->cognome . ' ' . $r['socio']->nome])
+                <div style="height:8px;"></div>
+                @continue
+            @endif
             <div x-data="{ aperto: false }" style="border:1px solid {{ $bordo }}; border-radius:8px; margin-bottom:8px;">
                 <div style="display:flex; flex-wrap:wrap; gap:8px 16px; align-items:center; padding:8px 12px; cursor:pointer;" x-on:click="aperto = ! aperto">
                     <strong style="min-width:180px;">{{ $r['socio']->cognome }} {{ $r['socio']->nome }}</strong>
                     <span style="background:{{ $colore }}; border-radius:999px; padding:2px 10px; font-size:12px; font-weight:600;">{{ $etichetta }}</span>
-                    @if($r['stato'] === 'calcolato')
+                    @if($rit)
+                        <span style="font-size:13px;">Dati fino al ritiro, sola lettura</span>
+                    @elseif($r['stato'] === 'calcolato')
                         @foreach(['itinere', 'colloquio', 'prova_pratica', 'test_scritto'] as $p)
                             <span style="font-size:13px;">{{ $nomiProve[$p] }}: <strong>{{ $cent($r['prove'][$p]['contributo'] ?? null) }}</strong></span>
                         @endforeach
@@ -94,13 +109,15 @@
                                 @if(isset($r['ingresso']['colloquio'])) · Colloquio <strong>{{ str_replace('.', ',', $r['ingresso']['colloquio']) }}</strong> @endif
                             </div>
                         @endif
-                        @if($r['stato'] === 'calcolato')
+                        @if(! $rit && $r['stato'] === 'calcolato')
                             <div style="margin-top:6px;">Finale esatto {{ $r['finale_esatto'] }} → <strong>{{ $cent($r['finale']) }}</strong> (troncato) · LAP {{ str_replace('.', ',', rtrim(rtrim($r['lap'], '0'), '.')) }} → <strong>{{ $r['idoneo'] ? 'idoneo' : 'non idoneo' }}</strong>.
                                 <em>Il finale è calcolato sui valori esatti; i parziali sono mostrati troncati a 2 decimali.</em></div>
                         @endif
+                        @unless($rit)
                         <div style="margin-top:8px;">
                             <x-filament::button size="sm" color="info" tag="a" target="_blank" :href="route('esami.esito-pdf', [$esame, $r['socio']])" icon="heroicon-o-document-arrow-down">PDF del discente</x-filament::button>
                         </div>
+                        @endunless
                     @endif
                 </div>
             </div>

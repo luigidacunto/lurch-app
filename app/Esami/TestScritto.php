@@ -329,12 +329,13 @@ class TestScritto
     /**
      * Una riga per discente AMMESSO (non ritirato, non «non ammesso»): stato dello svolgimento e, se inviato,
      * punteggio. Una query per tabella. Stati: non_avviato | disattivato | avviato | in_compilazione | inviato.
+     * $ritirati: le stesse righe per i RITIRATI, solo per la consultazione in sola lettura.
      *
      * @return list<array<string, mixed>>
      */
-    public static function riepilogo(Esame $esame): array
+    public static function riepilogo(Esame $esame, bool $ritirati = false): array
     {
-        $ammessi = $esame->discentiAmmessi()->pluck('iscrizioni.partecipante_id');
+        $ammessi = ($ritirati ? $esame->ritirati() : $esame->discentiAmmessi())->pluck('iscrizioni.partecipante_id');
         $soci = Socio::query()->whereIn('id', $ammessi)->orderBy('cognome')->orderBy('nome')->get();
         $avvii = $esame->testAvvii()->get()->keyBy('discente_socio_id');
         $pubblicazioni = $esame->testPubblicazioni()->whereNotNull('pubblicato_il')->get()->keyBy('discente_socio_id');

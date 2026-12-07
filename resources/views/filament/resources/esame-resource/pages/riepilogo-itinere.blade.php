@@ -35,8 +35,16 @@
             <input type="search" x-model="q" placeholder="Cerca per nome o cognome…"
                    style="max-width:360px; padding:7px 10px; border:1px solid {{ $bordo }}; border-radius:8px; background:transparent; color:inherit;">
 
-            @forelse($r['discenti'] as $d)
+            {{-- In coda i ritirati: stessi dati, sola lettura (nessuna azione). --}}
+            @forelse([...$r['discenti'], ...$r['ritirati']] as $d)
                 @php $nome = $d['socio']->cognome . ' ' . $d['socio']->nome; @endphp
+                @if($loop->index === count($r['discenti']))
+                    @include('filament.resources.esame-resource.partials.ritirati-intestazione')
+                @endif
+                @if($d['vuoto'])
+                    @include('filament.resources.esame-resource.partials.ritirato-senza-dati')
+                    @continue
+                @endif
                 <div x-data="{ aperto: false }"
                      x-show="q.trim() === '' || q.toLowerCase().split(/\s+/).every(p => @js(mb_strtolower($nome)).includes(p))"
                      style="border:1px solid {{ $bordo }}; border-radius:10px;">
@@ -44,7 +52,9 @@
                             style="width:100%; display:flex; flex-wrap:wrap; gap:8px 16px; align-items:center; justify-content:space-between; padding:10px 14px; background:transparent; color:inherit; border:0; cursor:pointer; text-align:left;">
                         <span style="font-weight:600;">
                             <span x-text="aperto ? '▾' : '▸'"></span> {{ $nome }}
-                            @if($d['non_ammesso'])
+                            @if($d['ritirato'])
+                                @include('filament.resources.esame-resource.partials.ritirato-etichetta')
+                            @elseif($d['non_ammesso'])
                                 <span title="{{ $d['motivo_non_ammesso'] }}" style="margin-left:6px; font-size:11px; padding:2px 7px; border-radius:6px; background:rgba(239,68,68,.20);">Non ammesso</span>
                             @endif
                             {{-- Sintesi dei laboratori già svolti: schede inviate / docenti attesi, Δ in attenzione --}}
@@ -61,6 +71,8 @@
                             Aree decise: <strong>{{ $d['decise'] }}/{{ $d['n_aree'] }}</strong> ·
                             @if($d['totale'] !== null)
                                 Totale itinere finale: <strong>{{ $d['totale'] }} su {{ $d['massimo'] }}</strong>
+                            @elseif($d['ritirato'])
+                                Dati fino al ritiro, sola lettura
                             @elseif($d['non_ammesso'])
                                 Nessuna scheda finale (non ammesso)
                             @else
@@ -121,7 +133,9 @@
                                         </div>
                                     @endif
 
-                                    @if($a['forzato'])
+                                    @if($a['forzato'] && $d['ritirato'])
+                                        <p style="margin:8px 0 0; font-size:13px;">Nessun voto in quest'area.</p>
+                                    @elseif($a['forzato'])
                                         <p style="margin:8px 0 0; padding:6px 10px; border-radius:6px; background:{{ $ambra }}; font-size:13px;">
                                             ⚠ Nessun docente ha dato voti in quest'area. <strong>Valore forzato (LAP × {{ $esame->modello_snapshot['itinere']['scala']['max'] }}): {{ $a['proposta'] }}</strong>.
                                             Entra nel calcolo solo se il direttore lo conferma come punteggio finale.
@@ -253,12 +267,14 @@
                                                 @if($a['finale']['motivazione'])
                                                     <div style="font-size:13px; margin-top:4px; white-space:pre-line;">Motivazione: {{ $a['finale']['motivazione'] }}</div>
                                                 @endif
+                                            @elseif($d['ritirato'])
+                                                <span>Nessuna scheda finale (ritirato dal corso).</span>
                                             @else
                                                 <span>Non ancora deciso.</span>
                                                 <span style="font-size:12px;">Proposta: {{ $a['proposta'] }}</span>
                                             @endif
                                         </div>
-                                        @if($isDirettore)
+                                        @if($isDirettore && ! $d['ritirato'])
                                             @php
                                                 $off = $motivoOff ?? ($d['non_ammesso'] ? 'Il discente è non ammesso: non ha scheda finale.' : null);
                                             @endphp

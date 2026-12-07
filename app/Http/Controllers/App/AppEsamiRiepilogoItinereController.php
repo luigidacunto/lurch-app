@@ -36,12 +36,13 @@ class AppEsamiRiepilogoItinereController extends Controller
         abort_unless($permessi->vedeTutorati() && $esame->modello_snapshot, 404);
 
         // Il tutor legge anche le note dei docenti sui suoi discenti (itinere e laboratori; di laboratorio solo a scheda inviata).
-        $r = RiepilogoItinere::per($esame, true, $permessi->discentiTutorati()->all());
+        // I ritirati dei suoi gruppi compaiono in coda, sola lettura (dati fino al ritiro).
+        $r = RiepilogoItinere::per($esame, true, $permessi->discentiTutorati()->merge($permessi->ritiratiTutorati())->all());
 
         // Matrice voce × docente di ogni laboratorio con schede inviate, apribile sotto la riga del laboratorio.
         // ponytail: una query per (discente, laboratorio); va bene per i pochi discenti di un tutor.
         $dettagliLab = [];
-        foreach ($r['discenti'] as $d) {
+        foreach ([...$r['discenti'], ...$r['ritirati']] as $d) {
             foreach ($d['laboratori'] as $lab) {
                 if ($lab['media'] !== null) {
                     $dettagliLab[$d['socio']->id][$lab['id']] = RiepilogoItinere::dettaglioLaboratorio($esame, $d['socio']->id, $lab['id'], true);

@@ -45,25 +45,34 @@
             <input type="search" x-model="q" placeholder="Cerca per nome o cognome…"
                    style="max-width:360px; padding:7px 10px; border:1px solid {{ $bordo }}; border-radius:8px; background:transparent; color:inherit;">
 
-            @forelse($r['discenti'] as $d)
+            {{-- In coda i ritirati: stesse schede di questa prova, sola lettura (nessuna azione, nessuna completezza). --}}
+            @forelse([...$r['discenti'], ...$r['ritirati']] as $d)
                 @php
                     $nome = $d['socio']->cognome . ' ' . $d['socio']->nome;
                     $c = $d['completezza'];
                     $mm = $c['personali_mancanti'] ?? null;
+                    $prova = $sez === 'colloquio' ? $d['colloquio'] : $d['prova_pratica'];
                 @endphp
+                @if($loop->index === count($r['discenti']))
+                    @include('filament.resources.esame-resource.partials.ritirati-intestazione')
+                @endif
+                @if($d['ritirato'] && $prova['personali'] === [] && $prova['finale'] === null)
+                    @include('filament.resources.esame-resource.partials.ritirato-senza-dati')
+                    @continue
+                @endif
                 <div x-data="{ aperto: false }"
                      x-show="q.trim() === '' || q.toLowerCase().split(/\s+/).every(p => @js(mb_strtolower($nome)).includes(p))"
                      style="border:1px solid {{ $bordo }}; border-radius:10px;">
                     <button type="button" @click="aperto = !aperto"
                             style="width:100%; display:flex; flex-wrap:wrap; gap:8px 16px; align-items:center; justify-content:space-between; padding:10px 14px; background:transparent; color:inherit; border:0; cursor:pointer; text-align:left;">
-                        <span style="font-weight:600;"><span x-text="aperto ? '▾' : '▸'"></span> {{ $nome }}</span>
+                        <span style="font-weight:600;"><span x-text="aperto ? '▾' : '▸'"></span> {{ $nome }}@if($d['ritirato']) @include('filament.resources.esame-resource.partials.ritirato-etichetta')@endif</span>
                         <span style="font-size:13px;">
                             @if($sez === 'colloquio')
                                 Autovalutazione <strong>{{ $d['colloquio']['finale']['punteggio'] ?? 'manca' }}</strong>
                             @else
                                 Prova pratica <strong>{{ ($d['prova_pratica']['finale']['totale'] ?? null) ? $d['prova_pratica']['finale']['totale'] . '/' . $r['massimo_pratica'] : 'manca' }}</strong>
                             @endif
-                            @if($c['completa'])<span style="margin-left:6px; padding:1px 7px; border-radius:6px; background:rgba(34,197,94,.25);">Complete</span>@endif
+                            @if($c['completa'] ?? false)<span style="margin-left:6px; padding:1px 7px; border-radius:6px; background:rgba(34,197,94,.25);">Complete</span>@endif
                         </span>
                     </button>
 
@@ -102,11 +111,13 @@
                                             @if($d['colloquio']['finale']['motivazione'])
                                                 <div style="font-size:13px; margin-top:4px; white-space:pre-line;">Motivazione: {{ $d['colloquio']['finale']['motivazione'] }}</div>
                                             @endif
+                                        @elseif($d['ritirato'])
+                                            <span>Nessuna scheda finale (ritirato dal corso).</span>
                                         @else
                                             <span>Non ancora inserito.</span>
                                         @endif
                                     </div>
-                                    @if($puoInserire)
+                                    @if($puoInserire && ! $d['ritirato'])
                                         <x-filament::button size="sm" color="info" type="button"
                                             :disabled="$motivoOff !== null"
                                             :tooltip="$motivoOff"
@@ -201,11 +212,13 @@
                                             @if($d['prova_pratica']['finale']['motivazione'])
                                                 <div style="font-size:13px; margin-top:4px; white-space:pre-line;">Motivazione: {{ $d['prova_pratica']['finale']['motivazione'] }}</div>
                                             @endif
+                                        @elseif($d['ritirato'])
+                                            <span>Nessuna scheda finale (ritirato dal corso).</span>
                                         @else
                                             <span>Non ancora inserita.</span>
                                         @endif
                                     </div>
-                                    @if($puoInserire)
+                                    @if($puoInserire && ! $d['ritirato'])
                                         <x-filament::button size="sm" color="info" tag="a"
                                             :href="$motivoOff === null ? \App\Filament\Resources\EsameResource::getUrl('prova-pratica-finale', ['record' => $esame, 'discente' => $d['socio']->id]) : null"
                                             :disabled="$motivoOff !== null"

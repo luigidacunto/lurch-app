@@ -370,6 +370,16 @@ class Esame extends Model
     }
 
     /**
+     * Iscrizioni ritirate del corso: solo per la consultazione in sola lettura dei dati registrati fino al ritiro
+     * (sezione «Ritirati dal corso» delle pagine di valutazione). Mai in calcolo, completezza, chiusura o esiti.
+     */
+    public function ritirati(): \Illuminate\Database\Eloquent\Relations\HasManyThrough
+    {
+        return $this->hasManyThrough(Iscrizione::class, Corso::class, 'id', 'corso_id', 'corso_id', 'id')
+            ->where('iscrizioni.stato', 'ritirato');
+    }
+
+    /**
      * Discenti ammessi alla prova finale: non ritirati e non «non ammessi». Unica fonte per gli
      * elenchi di colloquio e prova pratica (schede personali, finali, riepilogo, completezza). I dati di un discente
      * segnato non ammesso dopo la compilazione restano sul DB ma non compaiono.

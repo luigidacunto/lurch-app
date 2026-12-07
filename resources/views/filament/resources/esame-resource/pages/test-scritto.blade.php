@@ -132,22 +132,31 @@
                 </div>
         @endif
 
-        @forelse($d['righe'] as $r)
+        {{-- In coda i ritirati: stato e punteggio registrati fino al ritiro, sola lettura (solo «Vedi risposte»). --}}
+        @forelse([...$d['righe'], ...$d['ritirati']] as $r)
             @php
                 $nome = $r['socio']->cognome . ' ' . $r['socio']->nome;
                 $st = $r['stato'];
-                $avviabile = in_array($st, ['non_avviato', 'disattivato'], true);
+                $rit = $loop->index >= count($d['righe']);
+                $avviabile = ! $rit && in_array($st, ['non_avviato', 'disattivato'], true);
                 $argomenti = \Illuminate\Support\Js::from(['discente_id' => $r['socio']->id, 'discente_nome' => $nome]);
             @endphp
+            @if($loop->index === count($d['righe']))
+                @include('filament.resources.esame-resource.partials.ritirati-intestazione')
+            @endif
+            @if($rit && $st === 'non_avviato')
+                <div style="margin-top:6px;">@include('filament.resources.esame-resource.partials.ritirato-senza-dati')</div>
+                @continue
+            @endif
             <div style="border-top:1px solid {{ $bordo }}; padding:8px 0;">
                 <div style="display:flex; flex-wrap:wrap; gap:6px 14px; align-items:center; justify-content:space-between;">
                     <div style="display:flex; gap:8px; align-items:center; flex:1 1 220px;">
                         @if($d['eDirettore'] && $avviabile)
                             <input type="checkbox" value="{{ $r['socio']->id }}" wire:model.live="selezionati" aria-label="Seleziona {{ $nome }}">
-                        @elseif($st === 'inviato' && $r['pubblicato'] === null && $d['motivoPubblica'] === null)
+                        @elseif(! $rit && $st === 'inviato' && $r['pubblicato'] === null && $d['motivoPubblica'] === null)
                             <input type="checkbox" value="{{ $r['socio']->id }}" wire:model.live="selezionatiPubblica" aria-label="Seleziona {{ $nome }} per la pubblicazione">
                         @endif
-                        <span style="font-weight:600; overflow-wrap:anywhere;">{{ $nome }}</span>
+                        <span style="font-weight:600; overflow-wrap:anywhere;">{{ $nome }}@if($rit) @include('filament.resources.esame-resource.partials.ritirato-etichetta')@endif</span>
                     </div>
                     <div style="font-size:13px; text-align:right;">
                         {{ $statoRiga[$st] }}
@@ -164,7 +173,7 @@
                 @endif
 
                 <div style="display:flex; flex-wrap:wrap; gap:6px; margin-top:6px;">
-                    @if($d['eDirettore'] && $st !== 'inviato')
+                    @if($d['eDirettore'] && ! $rit && $st !== 'inviato')
                         @if($avviabile)
                             <x-filament::button size="xs" color="brand_pink" type="button" :disabled="$d['motivoAvvio'] !== null" :tooltip="$d['motivoAvvio']" wire:click="mountAction('avviaUno', {{ $argomenti }})">Avvia</x-filament::button>
                             <x-filament::button size="xs" color="info" type="button" :disabled="$d['motivoAvvio'] !== null" :tooltip="$d['motivoAvvio'] ?? 'Il discente farà il test su carta: lo inserisci tu.'" wire:click="mountAction('cartaceo', {{ $argomenti }})">Fa il test su carta…</x-filament::button>
@@ -175,12 +184,12 @@
                             <x-filament::button size="xs" color="brand_pink" type="button" :disabled="$d['motivoGestione'] !== null" :tooltip="$d['motivoGestione']" wire:click="mountAction('disattiva', {{ $argomenti }})">Disattiva</x-filament::button>
                         @endif
                     @endif
-                    @if($d['puoScaricare'] && count($d['domande']) > 0)
+                    @if(! $rit && $d['puoScaricare'] && count($d['domande']) > 0)
                         <x-filament::button size="xs" color="gray" tag="a" target="_blank" :href="route('esami.test-cartaceo-pdf', [$esame, $r['socio']])">Scarica il PDF da stampare</x-filament::button>
                     @endif
                     @if($st === 'inviato')
                         <x-filament::button size="xs" color="info" type="button" wire:click="apriDettaglio({{ $r['socio']->id }})">{{ isset($dettagli[$r['socio']->id]) ? 'Nascondi risposte' : 'Vedi risposte' }}</x-filament::button>
-                        @if($d['motivoPubblica'] === null)
+                        @if(! $rit && $d['motivoPubblica'] === null)
                             @if($r['pubblicato'] === null)
                                 <x-filament::button size="xs" color="success" type="button" :disabled="$d['motivoPubblica'] !== null" :tooltip="$d['motivoPubblica']" wire:click="mountAction('pubblicaUno', {{ $argomenti }})">Pubblica i risultati</x-filament::button>
                             @else

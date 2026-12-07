@@ -70,6 +70,7 @@ class EsitoEsame extends Page
 
         return [
             'righe' => $righe,
+            'ritirati' => RisultatiEsame::ritirati($esame),
             'chiuso' => $esame->isChiuso(),
             // Confronto stretto: idoneo = null (incompleto, non ammesso) non conta come non idoneo
             'idonei' => collect($righe)->whereStrict('idoneo', true)->count(),

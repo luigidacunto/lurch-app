@@ -135,8 +135,10 @@ class EsameTutoraggioTest extends TestCase
         $this->schedaItinere('altro', 'x');
         DecisioneItinere::salva($this->esame->fresh(), $this->direttore, $this->s['x']->id, $this->esame->modello_snapshot['itinere']['aree'][0]['codice'], '3.5', 'ok');
 
+        // Il ritirato del gruppo compare in coda, senza dati (ritirato prima delle valutazioni).
         $this->pwa('tutor')->assertOk()->assertSee('I miei tutorati')->assertSee('Testx')->assertDontSee('Testy')
-            ->assertDontSee('Testritirato')->assertSee('Testaltro')->assertSee('3,5');
+            ->assertSee('Testaltro')->assertSee('3,5')
+            ->assertSeeInOrder(['Testx', 'Ritirati dal corso', 'Testritirato', 'Ritirato dal corso', 'Nessun dato registrato prima del ritiro']);
         $this->pwa('tutor', 'app.esame')->assertOk()->assertSee('I miei tutorati');
         // Legenda del LAP (60%) in cima: valore in centesimi e in punti per prova + fasce dei colori.
         $this->pwa('tutor')->assertSee('LAP 60% — idoneo da 60 su 100')
@@ -167,6 +169,41 @@ class EsameTutoraggioTest extends TestCase
         // La pagina della commissione resta com'era (niente anteprima del tutor).
         $this->pwa('presidente', 'app.esame.itinere.riepilogo')->assertOk()->assertDontSee('lab-dett"', false)->assertDontSee('etichetta-riga">Itinere', false);
         $this->pwa('altro', 'app.esame')->assertOk()->assertDontSee('I miei tutorati');
+    }
+
+    public function test_ritirato_sola_lettura_dei_dati_fino_al_ritiro_per_tutor_e_pannello(): void
+    {
+        $this->gruppo();
+        $this->schedaItinere('altro', 'ritirato');
+        $p = $this->permessi('tutor');
+        $this->assertSame([$this->s['ritirato']->id], $p->ritiratiTutorati()->all());
+        $this->assertFalse($p->vedeScheda($this->esame->schedeItinere()->where('discente_socio_id', $this->s['ritirato']->id)->first()), 'nessuna nuova regola di lettura delle schede');
+
+        // PWA del tutor: dati presenti, etichetta, niente «nessun dato»; nel conteggio della card.
+        $this->pwa('tutor')->assertOk()->assertSeeInOrder(['Ritirati dal corso', 'Testritirato', 'Ritirato dal corso', 'Dati registrati fino al ritiro', 'Testaltro'])
+            ->assertDontSee('Nessun dato registrato prima del ritiro');
+        $this->pwa('tutor', 'app.esame')->assertSee('1 ritirato');
+        // Mai nei dati che alimentano proiezione e calcolo.
+        $r = \App\Esami\RiepilogoItinere::per($this->esame->fresh());
+        $this->assertNotContains($this->s['ritirato']->id, collect($r['discenti'])->pluck('socio.id')->all());
+        $this->assertSame([$this->s['ritirato']->id], collect($r['ritirati'])->pluck('socio.id')->all());
+
+        // Pannello: sezione in fondo a itinere (con dati), prova pratica, test scritto ed esito (senza dati finali).
+        $this->actingAs($this->direttore);
+        Filament::setCurrentPanel(Filament::getPanel('admin'));
+        $pagine = [
+            \App\Filament\Resources\EsameResource\Pages\RiepilogoItinereEsame::class => 'Dati fino al ritiro, sola lettura',
+            \App\Filament\Resources\EsameResource\Pages\ProvaPraticaEsame::class => 'Nessun dato registrato prima del ritiro',
+            \App\Filament\Resources\EsameResource\Pages\ColloquioEsame::class => 'Nessun dato registrato prima del ritiro',
+            \App\Filament\Resources\EsameResource\Pages\TestScrittoEsame::class => 'Nessun dato registrato prima del ritiro',
+            \App\Filament\Resources\EsameResource\Pages\EsitoEsame::class => 'Nessun dato registrato prima del ritiro',
+        ];
+        foreach ($pagine as $pagina => $atteso) {
+            Livewire::test($pagina, ['record' => $this->esame->getRouteKey()])->assertSuccessful()
+                ->assertSeeInOrder(['Ritirati dal corso', 'Testritirato', 'Ritirato dal corso', $atteso]);
+        }
+        // L'esito dei ritirati non entra nelle righe dell'esito (chiusura, CSV, PDF).
+        $this->assertNotContains($this->s['ritirato']->id, collect(\App\Esami\RisultatiEsame::per($this->esame->fresh()))->pluck('socio.id')->all());
     }
 
     public function test_anteprima_itinere_in_centesimi_medio_e_poi_finale(): void

@@ -39,6 +39,9 @@
     .legenda-lab { font-size: 12px; color: #6b7280; margin: 0 0 8px; }
     .riga-nota { font-size: 13px; padding: 2px 0; display: flex; align-items: center; gap: 6px; }
     .badge-na { font-size: 11px; background: #fee2e2; color: #991b1b; border-radius: 6px; padding: 1px 6px; margin-left: 6px; }
+    .badge-ritirato { font-size: 11px; background: #e5e7eb; color: #374151; border-radius: 6px; padding: 1px 6px; margin-left: 6px; font-weight: 700; }
+    details.disc.ritirato { border-left-color: #9ca3af; }
+    .sezione { font-size: 13px; font-weight: 700; color: #6b7280; text-transform: uppercase; letter-spacing: .5px; margin: 18px 0 4px; }
 </style>
 @endpush
 
@@ -62,32 +65,47 @@
 <div class="avviso-personale">Schede personali dei docenti: appunti, non entrano nel calcolo.</div>
 <div class="avviso-finale">Scheda finale d'area: deciso dal direttore con la commissione, è l'unico punteggio che entra nel calcolo.</div>
 
-@if($r['discenti'])
+@if($r['discenti'] || $r['ritirati'])
     <input type="search" id="cerca" class="cerca" placeholder="Cerca per nome o cognome" autocomplete="off" aria-label="Cerca discente">
 @endif
 
-@forelse($r['discenti'] as $d)
-    <details class="disc" data-nome="{{ $d['socio']->cognome }} {{ $d['socio']->nome }}">
+{{-- In coda i ritirati: stessi dati e stessa visibilità, sola lettura di quanto registrato fino al ritiro. --}}
+@forelse([...$r['discenti'], ...$r['ritirati']] as $d)
+    @if($loop->index === count($r['discenti']))
+        <p class="sezione">Ritirati dal corso</p>
+        <p class="page-sub">Sola lettura: le valutazioni registrate fino al ritiro. Non entrano in nessun calcolo.</p>
+    @endif
+    <details class="disc{{ $d['ritirato'] ? ' ritirato' : '' }}" data-nome="{{ $d['socio']->cognome }} {{ $d['socio']->nome }}">
         <summary>
             <div class="disc-nome">{{ $d['socio']->cognome }} {{ $d['socio']->nome }}
-                @if($d['non_ammesso'])<span class="badge-na">Non ammesso</span>@endif
+                @if($d['ritirato'])<span class="badge-ritirato">Ritirato dal corso</span>
+                @elseif($d['non_ammesso'])<span class="badge-na">Non ammesso</span>@endif
             </div>
+            @if($d['vuoto'])
+                <div class="disc-stato">Nessun dato registrato prima del ritiro.</div>
+        </summary>
+    </details>
+                @continue
+            @endif
             <div class="disc-stato">
+                @if($d['ritirato']) Dati registrati fino al ritiro — sola lettura
+                @else
                 Aree decise {{ $d['decise'] }}/{{ $d['n_aree'] }} ·
                 @if($d['totale'] !== null) Totale itinere finale {{ $d['totale'] }} su {{ $d['massimo'] }}
                 @elseif($d['non_ammesso']) Nessuna scheda finale
                 @else Totale itinere finale: incompleto @endif
+                @endif
             </div>
             @if($tutorati)
                 {{-- Anteprima del tutor: media dei docenti per area ("–" senza voti: il valore forzato vale solo se il direttore lo conferma) e media di ogni laboratorio, colori rispetto al LAP. --}}
+                {{-- In centesimi: «finale» (tutte le aree fissate dal direttore) oppure «medio» (medie dei docenti); «–» se manca una media. Mai per i ritirati (fuori dalla proiezione). --}}
+                @php $ic = $itinereCentesimi[$d['socio']->id] ?? null; @endphp
+                @if($ic)
                 <div class="disc-lab">
                     <span class="etichetta-riga">Itinere</span>
-                    {{-- In centesimi: «finale» (tutte le aree fissate dal direttore) oppure «medio» (medie dei docenti); «–» se manca una media. --}}
-                    @php $ic = $itinereCentesimi[$d['socio']->id] ?? null; @endphp
-                    @if($ic)
-                        <span class="pillola-lab" style="@if($ic['colore'])background:{{ $ic['colore'] }}; color:#111827;@endif font-size:12px;">{{ $ic['testo'] }} su {{ $ic['peso'] }} · {{ $ic['definitivo'] ? 'finale' : 'medio' }}</span>
-                    @endif
+                    <span class="pillola-lab" style="@if($ic['colore'])background:{{ $ic['colore'] }}; color:#111827;@endif font-size:12px;">{{ $ic['testo'] }} su {{ $ic['peso'] }} · {{ $ic['definitivo'] ? 'finale' : 'medio' }}</span>
                 </div>
+                @endif
                 <div class="disc-lab">
                     <span class="etichetta-riga">Aree</span>
                     @foreach($r['aree'] as $area)
@@ -157,7 +175,9 @@
                             </table>
                         </div>
                     @endif
-                    @if($a['forzato'])
+                    @if($a['forzato'] && $d['ritirato'])
+                        <div style="margin-top:6px;">Nessun voto in quest'area.</div>
+                    @elseif($a['forzato'])
                         <div class="forzato">⚠ Nessun voto dei docenti. Valore forzato (LAP × {{ $esame->modello_snapshot['itinere']['scala']['max'] }}): <strong>{{ $a['proposta'] }}</strong>. Entra nel calcolo solo se il direttore lo conferma.</div>
                     @else
                         <div style="margin-top:6px;">Media delle medie dei docenti: <strong>{{ $a['media_delle_medie'] }}</strong> · Media di tutti i voti: <strong>{{ $a['media_tutti_i_voti'] }}</strong></div>
@@ -190,6 +210,8 @@
                         Punteggio finale: <strong style="font-size:17px;">{{ $a['finale']['punteggio'] }}</strong>
                         <div style="font-size:12px; color:#6b7280;">Deciso da {{ $a['finale']['autore'] ?? 'direttore' }} il {{ $a['finale']['data']?->format('d/m/Y H:i') }}</div>
                         @if($a['finale']['motivazione'])<div style="margin-top:4px; white-space:pre-line;">Motivazione: {{ $a['finale']['motivazione'] }}</div>@endif
+                    @elseif($d['ritirato'])
+                        Nessuna scheda finale (ritirato dal corso).
                     @else
                         Non ancora deciso.
                     @endif

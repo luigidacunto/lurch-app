@@ -84,6 +84,7 @@ class TestScrittoEsame extends Page
             'massimo'  => TestScritto::massimo($esame),
             'domande'  => TestScritto::domandeComplete($esame),
             'righe'    => TestScritto::riepilogo($esame),
+            'ritirati' => TestScritto::riepilogo($esame, true),
             'stato'    => $esame->statoTest(),
             'eDirettore'   => (bool) $esame->isDirettore($utente),
             'puoScaricare' => $esame->puoScaricareTestCartaceo($utente),
@@ -123,7 +124,9 @@ class TestScrittoEsame extends Page
     public function apriDettaglio(int $discenteId): void
     {
         abort_unless($this->record->puoVedereTestScritto(auth()->user()), 403);
-        abort_unless($this->record->discentiAmmessi()->where('iscrizioni.partecipante_id', $discenteId)->exists(), 404);
+        // Ammessi, o ritirati in sola lettura (test inviato prima del ritiro).
+        abort_unless($this->record->discentiAmmessi()->where('iscrizioni.partecipante_id', $discenteId)->exists()
+            || $this->record->ritirati()->where('iscrizioni.partecipante_id', $discenteId)->exists(), 404);
 
         if (isset($this->dettagli[$discenteId])) {
             unset($this->dettagli[$discenteId]);

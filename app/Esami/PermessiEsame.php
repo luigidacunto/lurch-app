@@ -29,7 +29,7 @@ class PermessiEsame
     /** @var list<string> */
     private array $ruoli = [];
 
-    /** Cache di discentiTutorati() per questa istanza. */
+    /** Cache degli id dei miei gruppi di tutoraggio (tutti, ritirati compresi) per questa istanza. */
     private ?Collection $tutorati = null;
 
     public function __construct(private Esame $esame, private ?int $socioId)
@@ -396,20 +396,40 @@ class PermessiEsame
             return collect();
         }
 
+        return $this->tutoratiTutti()->intersect($this->esame->discenti()->pluck('iscrizioni.partecipante_id'))->values();
+    }
+
+    /**
+     * Id dei discenti RITIRATI dei miei gruppi di tutoraggio: il tutor ne legge, in sola lettura, i dati registrati fino
+     * al ritiro (pagina «I miei tutorati», sezione «Ritirati dal corso»). Stessa condizione di docente del corso.
+     *
+     * @return Collection<int, int>
+     */
+    public function ritiratiTutorati(): Collection
+    {
+        return $this->tutoratiTutti()->intersect($this->esame->ritirati()->pluck('iscrizioni.partecipante_id'))->values();
+    }
+
+    /** @return Collection<int, int> */
+    private function tutoratiTutti(): Collection
+    {
+        if (! $this->eDocente()) {
+            return collect();
+        }
+
         return $this->tutorati ??= \Illuminate\Support\Facades\DB::table('esame_tutoraggio_discente as td')
             ->join('esame_tutoraggi as t', 't.id', '=', 'td.tutoraggio_id')
             ->join('esame_tutoraggio_docente as tc', 'tc.tutoraggio_id', '=', 't.id')
             ->where('t.esame_id', $this->esame->id)
             ->where('tc.socio_id', $this->socioId)
             ->pluck('td.socio_id')
-            ->intersect($this->esame->discenti()->pluck('iscrizioni.partecipante_id'))
             ->unique()->values();
     }
 
-    /** Pagina «I miei tutorati» (PWA, sola lettura): tutor con almeno un discente. */
+    /** Pagina «I miei tutorati» (PWA, sola lettura): tutor con almeno un discente, anche solo ritirato. */
     public function vedeTutorati(): bool
     {
-        return $this->vedeEsame() && $this->discentiTutorati()->isNotEmpty();
+        return $this->vedeEsame() && ($this->discentiTutorati()->isNotEmpty() || $this->ritiratiTutorati()->isNotEmpty());
     }
 
     private function daTutore(TcriSchedaSemaforo|TcriSchedaItinere $scheda): bool

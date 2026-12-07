@@ -15,12 +15,13 @@ use Illuminate\Support\Collection;
  * logica di calcolo qui: totali e proposte vengono da CalcoloTcri. Due famiglie sempre separate:
  * 'personali' = appunti dei commissari (non entrano nel calcolo; visibili anche a prova finale chiusa, solo lettura);
  * 'finale' = scheda del direttore (l'unica che entra nel calcolo, sempre visibile alla commissione).
- * Solo i discenti AMMESSI (Esame::discentiAmmessi()): ritirati e non ammessi non compaiono. Tutto calcolato a lettura.
+ * 'discenti' = solo gli AMMESSI (Esame::discentiAmmessi()); i non ammessi non compaiono; i ritirati stanno a parte in
+ * 'ritirati' (sola lettura delle schede registrate fino al ritiro, senza completezza). Tutto calcolato a lettura.
  */
 class RiepilogoProvaFinale
 {
     /**
-     * @return array{discenti: list<array>, aperta: bool, massimo_pratica: string, completezza: array}
+     * @return array{discenti: list<array>, ritirati: list<array>, aperta: bool, massimo_pratica: string, completezza: array}
      */
     public static function per(Esame $esame): array
     {
@@ -28,7 +29,7 @@ class RiepilogoProvaFinale
         $calcolo = CalcoloEsameFactory::tcri();
         $aperta = $esame->provaFinaleAperta();
 
-        $iscrizioni = $esame->discentiAmmessi()->with('partecipante')->get()
+        $iscrizioni = $esame->discentiAmmessi()->with('partecipante')->get()->concat($esame->ritirati()->with('partecipante')->get())
             ->filter(fn ($i) => $i->partecipante)
             ->sortBy(fn ($i) => mb_strtolower($i->partecipante->cognome.' '.$i->partecipante->nome));
 
@@ -62,6 +63,7 @@ class RiepilogoProvaFinale
 
             $discenti[] = [
                 'socio'    => $socio,
+                'ritirato' => $iscrizione->stato === 'ritirato',
                 'colloquio' => [
                     'personali' => $personaliC->map(fn ($c) => [
                         'membro'      => $nomi[$c->membro_socio_id] ?? '?',
@@ -99,7 +101,10 @@ class RiepilogoProvaFinale
             ];
         }
 
-        return ['discenti' => $discenti, 'aperta' => $aperta, 'massimo_pratica' => $massimoPratica, 'completezza' => $completezza];
+        $ritirati = array_values(array_filter($discenti, fn ($d) => $d['ritirato']));
+        $discenti = array_values(array_filter($discenti, fn ($d) => ! $d['ritirato']));
+
+        return ['discenti' => $discenti, 'ritirati' => $ritirati, 'aperta' => $aperta, 'massimo_pratica' => $massimoPratica, 'completezza' => $completezza];
     }
 
     /** Totale e dati della finale della prova pratica (28 voci → "punti su massimo"). */

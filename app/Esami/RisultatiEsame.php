@@ -50,6 +50,31 @@ class RisultatiEsame
         return $esame->isChiuso() ? self::daSnapshot($esame) : self::dalVivo($esame);
     }
 
+    /**
+     * Righe dei RITIRATI, sola lettura: le schede finali registrate fino al ritiro passate al motore, sempre dal vivo
+     * (anche a esame chiuso: i ritirati non hanno snapshot in `esiti` e i dati di un esame chiuso non cambiano).
+     * Mai in chiusura, esiti, CSV o PDF. 'vuoto' = nessun dato finale (ritiro precedente alle prove).
+     *
+     * @return list<array<string, mixed>>
+     */
+    public static function ritirati(Esame $esame): array
+    {
+        if (! $esame->modello_snapshot) {
+            return [];
+        }
+        $calcolo = CalcoloEsameFactory::per($esame->tipo_codice);
+        $caricati = self::carica($esame);
+        $righe = [];
+        foreach ($esame->ritirati()->with('partecipante')->get()->filter(fn (Iscrizione $i) => $i->partecipante !== null) as $isc) {
+            $dati = self::datiPerCalcolo($esame, $isc->partecipante->id, $caricati);
+            $riga = self::rigaDaMotore($isc->partecipante, $calcolo->calcola($esame->modello_snapshot, $dati), $dati, (string) $esame->lap);
+            $riga['vuoto'] = $dati['itinere'] === [] && $dati['colloquio'] === null && $dati['prova_pratica_finale'] === null && $dati['test'] === null;
+            $righe[] = $riga;
+        }
+
+        return self::ordina($righe);
+    }
+
     /** Dati d'ingresso del motore per UN discente, letti dalle sole schede finali (un solo punto di composizione). */
     public static function datiPerCalcolo(Esame $esame, int $discenteId, ?array $caricati = null): array
     {

@@ -95,8 +95,9 @@ class RiepilogoItinereEsame extends Page
     public function apriDettaglioLaboratorio(int $discenteId, int $laboratorioId): void
     {
         abort_unless($this->record->puoVedereRiepilogoItinere(auth()->user()), 403);
-        // Solo discenti dell'esame (non ritirati): niente schede di estranei.
-        abort_unless($this->record->discenti()->where('iscrizioni.partecipante_id', $discenteId)->exists(), 404);
+        // Solo discenti dell'esame (ritirati compresi, in sola lettura): niente schede di estranei.
+        abort_unless($this->record->discenti()->where('iscrizioni.partecipante_id', $discenteId)->exists()
+            || $this->record->ritirati()->where('iscrizioni.partecipante_id', $discenteId)->exists(), 404);
 
         $chiave = $discenteId . '-' . $laboratorioId;
         if (isset($this->dettagli[$chiave])) {

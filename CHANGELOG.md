@@ -4,6 +4,11 @@ Una voce per ogni versione rilasciata, dalla più recente.
 
 Le voci fino alla 1.85.16 sono ricostruite dagli oggetti dei commit. Le modifiche non ancora rilasciate stanno in «In sviluppo» e ricevono il numero di versione al rilascio.
 
+## 1.88.2 — 2026-12-07
+
+- feat: esami — discenti ritirati in sola lettura: in fondo alle pagine Itinere (laboratori compresi), Test scritto, Prova pratica, Autovalutazione ed Esito una sezione «Ritirati dal corso» con le valutazioni registrate fino al ritiro (schede dei docenti, laboratori, eventuali schede finali, test), consultabili per un riscontro o un accesso agli atti; etichetta «Ritirato dal corso», nessuna azione di modifica, «Nessun dato registrato prima del ritiro» se il ritiro precede le prove. I ritirati restano esclusi da calcolo, completezza, chiusura, esiti, CSV e PDF
+- feat: app soci — «I miei tutorati» e «Riepilogo itinere» mostrano in coda, in sola lettura, i ritirati: il tutor vede solo quelli dei propri gruppi di tutoraggio, con la stessa visibilità degli altri discenti
+
 ## 1.88.1 — 2026-12-06
 
 - feat: dashboard — riquadro «Corsi ed eventi»: eventi in corso, nei prossimi 30 giorni e dell'anno; corsi in programma, loro iscritti (esclusi i ritirati), corsi dell'anno in corso e annullati; consuntivo dell'anno precedente sulle iscrizioni (eventi, corsi, iscritti, persone, docenti e logistica), mostrato solo se quell'anno ha dati; stessi eventi e corsi degli elenchi, visibile a chi vede Eventi o Corsi
