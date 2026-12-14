@@ -4,6 +4,10 @@ Una voce per ogni versione rilasciata, dalla più recente.
 
 Le voci fino alla 1.85.16 sono ricostruite dagli oggetti dei commit. Le modifiche non ancora rilasciate stanno in «In sviluppo» e ricevono il numero di versione al rilascio.
 
+## 1.88.3 — 2026-12-14
+
+- fix: qualifiche — l'import Excel GAIA legge il file a blocchi di 1.000 righe e tiene in memoria solo l'id dei soci: un export da qualche migliaio di righe (circa 128.000 celle) superava il limite di memoria di PHP e «Analizza file» terminava con un errore del server
+
 ## 1.88.2 — 2026-12-07
 
 - feat: esami — discenti ritirati in sola lettura: in fondo alle pagine Itinere (laboratori compresi), Test scritto, Prova pratica, Autovalutazione ed Esito una sezione «Ritirati dal corso» con le valutazioni registrate fino al ritiro (schede dei docenti, laboratori, eventuali schede finali, test), consultabili per un riscontro o un accesso agli atti; etichetta «Ritirato dal corso», nessuna azione di modifica, «Nessun dato registrato prima del ritiro» se il ritiro precede le prove. I ritirati restano esclusi da calcolo, completezza, chiusura, esiti, CSV e PDF

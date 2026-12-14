@@ -8,25 +8,41 @@ use App\Models\Socio;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Maatwebsite\Excel\Concerns\ToCollection;
+use Maatwebsite\Excel\Concerns\WithChunkReading;
 use Maatwebsite\Excel\Concerns\WithHeadingRow;
 use Maatwebsite\Excel\Facades\Excel;
 
-class QualificheSociImportParser implements ToCollection, WithHeadingRow
+/**
+ * Lettura a blocchi (WithChunkReading, senza ShouldQueue: i blocchi sono letti in sequenza
+ * nella stessa richiesta): PhpSpreadsheet tiene in memoria ogni cella come oggetto, quindi un
+ * export GAIA da qualche migliaio di righe letto in un colpo solo supera il memory_limit di
+ * PHP-FPM. collection() viene chiamata una volta per blocco sulla stessa istanza.
+ */
+class QualificheSociImportParser implements ToCollection, WithHeadingRow, WithChunkReading
 {
     /** @var array<int, array> */
     public array $righe = [];
 
+    /** CF (uppercase) → oggetto con il solo id del socio (non modelli Eloquent: decine di migliaia di soci). */
     private array $sociPerCf     = [];
     private array $corsiPerNome  = [];
     /** codice aggiornamento (uppercase) → CatalogoCorso[] base che lo elencano in corsi_aggiornamento */
     private array $basePerId     = [];
 
+    /** Righe dati già lette nei blocchi precedenti: la numerazione dell'anteprima prosegue tra un blocco e l'altro. */
+    private int $righeLette = 0;
+
+    public function chunkSize(): int
+    {
+        return 1000;
+    }
+
     public function collection(Collection $rows): void
     {
         $this->buildIndexes();
 
-        foreach ($rows as $i => $row) {
-            $entries = $this->analizzaRiga($row->toArray(), $i + 1);
+        foreach ($rows as $row) {
+            $entries = $this->analizzaRiga($row->toArray(), ++$this->righeLette);
             foreach ($entries as $entry) {
                 $this->righe[] = $entry;
             }
@@ -54,8 +70,9 @@ class QualificheSociImportParser implements ToCollection, WithHeadingRow
             return;
         }
 
-        Socio::select('id', 'codice_fiscale', 'comitato_regionale_id')
-            ->chunk(500, function ($soci) {
+        Socio::select('id', 'codice_fiscale')
+            ->toBase()
+            ->chunkById(2000, function ($soci) {
                 foreach ($soci as $s) {
                     $this->sociPerCf[strtoupper($s->codice_fiscale)] = $s;
                 }
