@@ -93,6 +93,14 @@ class ListQualificheSoci extends Page implements HasTable
     public ?string $filtroAnteprimaStato = null;
     public string  $cercaAnteprima       = '';
 
+    /**
+     * Tetto di memoria delle sole richieste che lavorano sull'import (analisi del file e ogni
+     * richiesta che carica e disegna l'anteprima): crescono con le righe del file, circa 2-3 KB
+     * l'una, mentre il resto del pannello resta nel memory_limit del server. Non ha effetto se il
+     * pool PHP-FPM fissa memory_limit con php_admin_value.
+     */
+    private const MEMORIA_IMPORT = '256M';
+
     /** Dati preview letti dalla cache — non serializzati nel payload Livewire. */
     #[Computed]
     public function importPreview(): ?array
@@ -100,6 +108,7 @@ class ListQualificheSoci extends Page implements HasTable
         if (! $this->importCacheKey) {
             return null;
         }
+        ini_set('memory_limit', self::MEMORIA_IMPORT);
         return Cache::get($this->importCacheKey);
     }
 
@@ -606,6 +615,7 @@ class ListQualificheSoci extends Page implements HasTable
 
     public function analizzaFile(string $filePath): void
     {
+        ini_set('memory_limit', self::MEMORIA_IMPORT);
         $fullPath = Storage::disk('local')->path($filePath);
 
         try {

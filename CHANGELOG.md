@@ -4,6 +4,10 @@ Una voce per ogni versione rilasciata, dalla più recente.
 
 Le voci fino alla 1.85.16 sono ricostruite dagli oggetti dei commit. Le modifiche non ancora rilasciate stanno in «In sviluppo» e ricevono il numero di versione al rilascio.
 
+## In sviluppo
+
+- fix: qualifiche — le richieste dell'import Excel GAIA (analisi del file e anteprima) possono usare fino a 256 MB di memoria, così anche export molto più grandi si analizzano; il resto del pannello resta nel limite di memoria del server
+
 ## 1.88.3 — 2026-12-14
 
 - fix: qualifiche — l'import Excel GAIA legge il file a blocchi di 1.000 righe e tiene in memoria solo l'id dei soci: un export da qualche migliaio di righe (circa 128.000 celle) superava il limite di memoria di PHP e «Analizza file» terminava con un errore del server
